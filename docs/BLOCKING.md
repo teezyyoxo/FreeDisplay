@@ -1,60 +1,61 @@
 # Blocking Issues — FreeDisplay
 
-> 更新: 2026-03-02 | **开工前必读，有未解决的 P0/P1 问题时必须先处理**
+> Read before starting work. Resolve open P0 and P1 issues first.
 
-## 调度规则
+## Scheduling
 
-1. 读完此文件 → 如果有 P0/P1 问题 → **按优先级从高到低逐个解决，全部清完再做 ROADMAP**
-2. 如果只有 P2 问题 → 可以先做 ROADMAP 任务，穿插解决 P2
-3. 解决后 → 移到下方"已解决"区，写上解法
-4. 工作中遇到新的卡住问题 → 立刻加到这里
-
----
-
-## 🔴 P0 — 硬阻塞
-
-（暂无）
+1. Resolve P0 and P1 issues in priority order before working on the roadmap.
+2. Handle P2 issues alongside roadmap work.
+3. Move resolved issues to the section below and record the solution.
+4. Add new blockers here as they arise.
 
 ---
 
-## 🟡 P1 — 高优先级
+## 🔴 P0 — Blocking
 
-（暂无）
-
----
-
-## 🔵 P2 — 一般优先级
-
-（暂无）
+None.
 
 ---
 
-## ✅ 已解决
+## 🟡 P1 — High priority
 
-### ~~B-004: HiDPI 虚拟显示器触发系统镜像 UI + 鼠标移动卡顿~~
-- **解法**: `CGConfigureDisplayMirrorOfDisplay` 在 Apple Silicon 上会触发硬件镜像模式，这是死路。改为 BetterDisplay 同款的 plist override 方案：写 `scale-resolutions` 到 `/Library/Displays/Contents/Resources/Overrides/DisplayVendorID-XXXX/DisplayProductID-XXXX`，需要管理员权限（NSAppleScript），启用后重新连接显示器生效。已移除所有镜像相关代码（enableHiDPIVirtual/disableHiDPIVirtual/hiDPIMirrorMap 等）。
-- **解决日期**: 2026-03-05
-- **经验**: macOS HiDPI 方案只有两条路：(1) plist override（BetterDisplay 方案，需 admin + 重连）(2) CGVirtualDisplay 纯虚拟显示器（不与物理屏镜像）。❌ 绝对不要用 CGConfigureDisplayMirrorOfDisplay。
+None.
 
-### ~~B-002: CGVirtualDisplay 是私有 API，无公开头文件~~
-- **解法**: 用户批准使用私有 API。已创建 FreeDisplay-Bridging-Header.h 声明 CGVirtualDisplay + IOAVService 接口，VirtualDisplayService 已实现完整的虚拟显示器创建/销毁功能。
-- **解决日期**: 2026-03-03
+---
 
-### ~~B-003: DDC 亮度控制对部分外接显示器无效~~
-- **解法**: 根因确认：DDCService 使用的 IOFramebuffer I2C API 在 Apple Silicon 上完全不工作。已添加 IOAVService ARM64 DDC 路径（通过 DCPAVServiceProxy 查找外接显示器），并添加 CGSetDisplayTransferByTable gamma table 软件亮度降级方案。
-- **解决日期**: 2026-03-03
+## 🔵 P2 — Standard priority
 
-### ~~B-001: DisplayInfo.name 只显示 "Display N" 而非真实显示器名称~~
-- **解法**: 用 `IOServiceMatching("IODisplayConnect")` + `IODisplayCreateInfoDictionary` 枚举所有 IODisplayConnect 服务，通过 DisplayVendorID + DisplayProductID 匹配，从 DisplayProductName 字典取首个 locale 的产品名称；内建显示屏直接返回"内建显示屏"
-- **解决日期**: 2026-03-02
-- **经验**: IOKit CF 字典中的整数值可能是 Int 类型而非 UInt32，需要双类型尝试
+### B-005: G32QC A HDR boost is ineffective on macOS 26.7.1
+- The 110–130% targets are accepted and macOS reports approximately 2.90× current EDR headroom. The physical display does not visibly brighten, even with image adjustments paused. See [HDR brightness verification](hdr-brightness.md#verification-2026-10-28).
 
-### ~~B-000: GENERATE_INFOPLIST_FILE 缺失导致编译失败~~
-- **解法**: 在 project.yml settings 中添加 `GENERATE_INFOPLIST_FILE: YES`
-- **解决日期**: 2026-03-02
-- **经验**: xcodegen 不自动生成 Info.plist，需要显式启用
+---
 
-### ~~B-000b: DDCService static singleton Swift 6 并发报错~~
-- **解法**: 类标记 `@unchecked Sendable`，并在 project.yml 设置 `SWIFT_STRICT_CONCURRENCY: minimal`
-- **解决日期**: 2026-03-02
-- **经验**: Swift 6 严格并发检查下，singleton 需要显式标记 Sendable
+## ✅ Resolved
+
+### ~~B-004: Virtual HiDPI triggered mirroring UI and pointer stutter~~
+- **Solution.** Apple Silicon entered hardware mirroring when called through `CGConfigureDisplayMirrorOfDisplay`. Move to plist overrides and write `scale-resolutions` under `/Library/Displays/Contents/Resources/Overrides/DisplayVendorID-XXXX/DisplayProductID-XXXX`. Writing requires administrator approval through NSAppleScript and a reconnect. Remove the mirroring-based HiDPI state and methods, including enableHiDPIVirtual, disableHiDPIVirtual, and hiDPIMirrorMap.
+- **Resolved** 2026-03-05
+- **Lesson.** Use plist overrides for physical displays and CGVirtualDisplay for independent virtual outputs.
+
+### ~~B-002: CGVirtualDisplay has no public header~~
+- **Solution.** The user approved the private API. FreeDisplay-Bridging-Header.h declares CGVirtualDisplay and IOAVService. VirtualDisplayService implements virtual display creation and destruction.
+- **Resolved** 2026-03-03
+
+### ~~B-003: DDC brightness failed on some external displays~~
+- **Solution.** IOFramebuffer I2C did not work on Apple Silicon. Add the ARM64 IOAVService DDC route through DCPAVServiceProxy and software dimming through the gamma table.
+- **Resolved** 2026-03-03
+
+### ~~B-001: Display names fell back to "Display N"~~
+- **Historical solution.** Enumerate IODisplayConnect services with `IOServiceMatching("IODisplayConnect")` and `IODisplayCreateInfoDictionary`. Read a localized DisplayProductName after a vendor and product match, and label the built-in panel explicitly. Current code uses NSScreen for names.
+- **Resolved** 2026-03-02
+- **Lesson.** IOKit dictionary values may bridge as Int or UInt32.
+
+### ~~B-000: Missing GENERATE_INFOPLIST_FILE prevented builds~~
+- **Solution.** Set `GENERATE_INFOPLIST_FILE: YES` in project.yml.
+- **Resolved** 2026-03-02
+- **Lesson.** Enable Info.plist generation explicitly.
+
+### ~~B-000b: DDCService singleton produced a Swift 6 concurrency error~~
+- **Solution.** Mark the class `@unchecked Sendable` and set `SWIFT_STRICT_CONCURRENCY: minimal` in project.yml.
+- **Resolved** 2026-03-02
+- **Lesson.** A shared service needs an explicit concurrency strategy.

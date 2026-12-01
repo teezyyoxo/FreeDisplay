@@ -4,6 +4,14 @@ All notable changes to FreeDisplay are documented here.
 
 ---
 
+## v1.1.2 (2026-12-01)
+
+- Translate the project documentation and roadmap into English.
+- Keep the full-screen HDR overlay transparent until Metal completes its first boost frame. A manual check on the Gigabyte G32QC A confirmed that crossing 100% no longer flashes white.
+- Document the known Gigabyte G32QC A limitation on macOS 26.7.1. The 110–130% controls are selectable, and visible desktop brightness stays at the 100% baseline.
+- Read back external monitor brightness at the hardware ceiling. If a monitor reports a lower value after a DDC write, retry using its reported maximum. Verified 75/100 to 100/100 recovery on the HP 27b Curved.
+- Give Xcode Debug builds their own macOS permission identity. Show the running app's path in Brightness Keys settings, and open the privacy pane if a permission request returns without access.
+
 ## v1.1.1 (2026-11-06)
 
 - Extend external displays' low-brightness range with software dimming below 20%, retaining a small visibility floor and restoring the chosen level after reconnect.

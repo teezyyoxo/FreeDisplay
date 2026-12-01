@@ -11,7 +11,6 @@ ARCHIVE_PATH="$BUILD_DIR/FreeDisplay.xcarchive"
 APP_EXPORT_DIR="$PROJECT_ROOT/apps/Release"
 APP_PATH="$APP_EXPORT_DIR/FreeDisplay.app"
 DMG_PATH="$BUILD_DIR/FreeDisplay.dmg"
-APP_VERSION="1.1.1"
 
 build_hash_of() {
     /usr/libexec/PlistBuddy -c 'Print :FDBuildHash' "$1/Contents/Info.plist"
@@ -50,11 +49,11 @@ xcodebuild \
     -scheme FreeDisplay \
     -configuration Release \
     archive \
-    -archivePath "$ARCHIVE_PATH" \
-    MARKETING_VERSION="$APP_VERSION"
+    -archivePath "$ARCHIVE_PATH"
 echo "Archive succeeded."
 
 ARCHIVED_APP="$ARCHIVE_PATH/Products/Applications/FreeDisplay.app"
+APP_VERSION="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$ARCHIVED_APP/Contents/Info.plist")"
 BUILD_HASH="$(build_hash_of "$ARCHIVED_APP")"
 echo "Build: v$APP_VERSION ($BUILD_HASH)"
 
@@ -69,6 +68,7 @@ xcodebuild \
 echo "Export succeeded."
 
 [ "$(build_hash_of "$APP_PATH")" = "$BUILD_HASH" ] || { echo "Build hash changed during export"; exit 1; }
+[ "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP_PATH/Contents/Info.plist")" = "$APP_VERSION" ] || { echo "Version changed during export"; exit 1; }
 codesign --verify --deep --strict "$APP_PATH"
 # Finder displays the bundle directory's timestamp; export preserves its older date.
 touch "$APP_PATH"

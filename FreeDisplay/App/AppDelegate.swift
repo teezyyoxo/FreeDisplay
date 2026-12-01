@@ -3,11 +3,13 @@ import CoreGraphics
 
 class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
-        // Quit if another instance is already running.
-        let runningApps = NSWorkspace.shared.runningApplications.filter {
-            $0.bundleIdentifier == Bundle.main.bundleIdentifier
+        // Debug has its own permission identity, but two instances must not control the displays.
+        let bundleIDs = ["com.freedisplay.app", "com.freedisplay.app.debug"]
+        let anotherInstanceIsRunning = NSWorkspace.shared.runningApplications.contains {
+            !$0.isTerminated && $0.processIdentifier != ProcessInfo.processInfo.processIdentifier
+                && bundleIDs.contains($0.bundleIdentifier ?? "")
         }
-        if runningApps.count > 1 {
+        if anotherInstanceIsRunning {
             print("[FreeDisplay] Another instance is already running, exiting.")
             NSApp.terminate(nil)
             return

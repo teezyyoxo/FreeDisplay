@@ -1,7 +1,5 @@
 import SwiftUI
 import AppKit
-import ApplicationServices
-import CoreGraphics
 
 // MARK: - Window Controller
 
@@ -24,38 +22,6 @@ final class SettingsWindowController {
         }
         NSApp.activate(ignoringOtherApps: true)
         window?.makeKeyAndOrderFront(nil)
-    }
-}
-
-// MARK: - Permissions
-
-@MainActor
-final class PermissionMonitor: ObservableObject {
-    @Published private(set) var accessibility = AXIsProcessTrusted()
-    @Published private(set) var inputMonitoring = CGPreflightListenEventAccess()
-    private var timer: Timer?
-
-    func start() {
-        refresh()
-        timer?.invalidate()
-        let timer = Timer(timeInterval: 1.5, repeats: true) { [weak self] _ in
-            MainActor.assumeIsolated { self?.refresh() }
-        }
-        RunLoop.main.add(timer, forMode: .common)
-        self.timer = timer
-    }
-
-    func stop() {
-        timer?.invalidate()
-        timer = nil
-    }
-
-    private func refresh() {
-        accessibility = AXIsProcessTrusted()
-        inputMonitoring = CGPreflightListenEventAccess()
-        if accessibility && inputMonitoring && !BrightnessKeyService.shared.isActive {
-            BrightnessKeyService.shared.start()
-        }
     }
 }
 
@@ -161,7 +127,6 @@ private struct GeneralSettingsPage: View {
 private struct BrightnessKeysSettingsPage: View {
     @ObservedObject private var settings = SettingsService.shared
     @ObservedObject private var keyService = BrightnessKeyService.shared
-    @StateObject private var permissions = PermissionMonitor()
 
     var body: some View {
         Form {
@@ -187,21 +152,21 @@ private struct BrightnessKeysSettingsPage: View {
                 permissionRow(
                     title: "Accessibility",
                     detail: "Lets FreeDisplay intercept brightness keys.",
-                    granted: permissions.accessibility,
-                    openURL: "x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?Privacy_Accessibility",
-                    request: nil
+                    permission: .accessibility,
+                    status: keyService.permissions.accessibility ? "Granted" : nil
                 )
                 permissionRow(
                     title: "Input Monitoring",
-                    detail: "Lets FreeDisplay see key presses system-wide.",
-                    granted: permissions.inputMonitoring,
-                    openURL: "x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?Privacy_ListenEvent",
-                    request: { _ = keyService.requestInputMonitoringPermission() }
+                    detail: "Lets FreeDisplay see key presses system-wide. Accessibility includes this access.",
+                    permission: .inputMonitoring,
+                    status: keyService.permissions.inputMonitoring ? "Granted"
+                        : keyService.permissions.accessibility ? "Covered by Accessibility" : nil
                 )
             } header: {
                 Text("Permissions")
             } footer: {
-                Text("Grant these to FreeDisplay itself, not to the app that launched it.")
+                Text("Grant access to the FreeDisplay copy at \(Bundle.main.bundleURL.path).")
+                    .textSelection(.enabled)
             }
 
             Section("Status") {
@@ -223,29 +188,25 @@ private struct BrightnessKeysSettingsPage: View {
                 Button("Restart keyboard monitor") { keyService.restart() }
             }
         }
-        .onAppear { permissions.start() }
-        .onDisappear { permissions.stop() }
     }
 
-    private func permissionRow(title: String, detail: String, granted: Bool, openURL: String, request: (() -> Void)?) -> some View {
+    private func permissionRow(
+        title: String, detail: String, permission: BrightnessKeyService.Permission, status: String?
+    ) -> some View {
         HStack(spacing: 12) {
-            Image(systemName: granted ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
-                .foregroundStyle(granted ? .green : .orange)
+            Image(systemName: status != nil ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
+                .foregroundStyle(status != nil ? .green : .orange)
                 .font(.title3)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
                 Text(detail).font(.caption).foregroundStyle(.secondary)
             }
             Spacer()
-            if !granted {
-                if let request {
-                    Button("Request", action: request)
-                }
-                Button("Open Settings") {
-                    if let url = URL(string: openURL) { NSWorkspace.shared.open(url) }
-                }
+            if let status {
+                Text(status).foregroundStyle(.secondary)
             } else {
-                Text("Granted").foregroundStyle(.secondary)
+                Button("Request") { keyService.requestPermission(permission) }
+                Button("Open Settings") { keyService.openPermissionSettings(permission) }
             }
         }
     }

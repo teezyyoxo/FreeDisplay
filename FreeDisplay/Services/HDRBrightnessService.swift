@@ -216,12 +216,15 @@ private final class HDRBrightnessOverlay {
 
         boostWindow = Self.makeWindow(frame: screen.frame, view: boostView)
         activationWindow = Self.makeWindow(frame: Self.activationFrame(screen), view: activationView)
-        // Present a neutral multiplied frame before making the full-screen layer visible.
-        boostView.draw()
+        // Keep the full-screen window transparent while AppKit attaches its Metal layer.
+        // A white drawable can cover the desktop if it arrives before the blend mode.
+        boostWindow.alphaValue = 0
+        boostView.onFirstFrameReady = { [weak boostWindow] in
+            boostWindow?.alphaValue = 1
+        }
         activationWindow.orderFrontRegardless()
         boostWindow.orderFrontRegardless()
         activationView.draw()
-        boostView.draw()
     }
 
     private static func activationFrame(_ screen: NSScreen) -> NSRect {
@@ -247,14 +250,16 @@ private final class HDRBrightnessOverlay {
 
     func update(screen: NSScreen, multiplier: Double) {
         if boostWindow.frame != screen.frame { boostWindow.setFrame(screen.frame, display: true) }
-        activationWindow.setFrame(Self.activationFrame(screen), display: true)
+        let activationFrame = Self.activationFrame(screen)
+        if activationWindow.frame != activationFrame { activationWindow.setFrame(activationFrame, display: true) }
         boostView.multiplier = multiplier
         // The service drives both surfaces in common run-loop modes, including menu tracking.
         activationView.draw()
-        boostView.draw()
+        if multiplier > 1 || boostWindow.alphaValue > 0 { boostView.draw() }
     }
 
     func close() {
+        boostView.onFirstFrameReady = nil
         boostView.isPaused = true
         activationView.isPaused = true
         boostWindow.close()
@@ -265,6 +270,7 @@ private final class HDRBrightnessOverlay {
 @MainActor
 private final class HDRBrightnessMetalView: MTKView, MTKViewDelegate {
     var multiplier: Double = 1
+    var onFirstFrameReady: (() -> Void)?
     private let commandQueue: MTLCommandQueue
 
     init(device: MTLDevice, queue: MTLCommandQueue) {
@@ -299,6 +305,16 @@ private final class HDRBrightnessMetalView: MTKView, MTKViewDelegate {
             red: multiplier, green: multiplier, blue: multiplier, alpha: 1)
         guard let encoder = buffer.makeRenderCommandEncoder(descriptor: pass) else { return }
         encoder.endEncoding()
+        if onFirstFrameReady != nil {
+            buffer.addCompletedHandler { [weak self] buffer in
+                guard buffer.status == .completed else { return }
+                Task { @MainActor [weak self] in
+                    let ready = self?.onFirstFrameReady
+                    self?.onFirstFrameReady = nil
+                    ready?()
+                }
+            }
+        }
         buffer.present(drawable)
         buffer.commit()
     }

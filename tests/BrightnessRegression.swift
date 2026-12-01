@@ -59,9 +59,13 @@ final class DDCService: @unchecked Sendable {
     func restoreAvailability() { lock.withLock { failsWrites = false } }
     private var reader: (@Sendable ((current: UInt16, max: UInt16)?) -> Void)?
     var writes: [UInt16] { lock.withLock { recorded } }
-    func writeAsync(displayID: CGDirectDisplayID, command: UInt8, value: UInt16, completion: (@Sendable (Bool) -> Void)?) {
-        lock.withLock { recorded.append(value) }
+    private var verifiedMaximumDisplayIDs: [CGDirectDisplayID] = []
+    var verifiedMaximumRequests: [CGDirectDisplayID] { lock.withLock { verifiedMaximumDisplayIDs } }
+    func writeAsync(displayID: CGDirectDisplayID, command: UInt8, value: UInt16,
+                    verifyMaximumBrightness: Bool = false, completion: (@Sendable (Bool) -> Void)?) {
         let delayed = lock.withLock {
+            recorded.append(value)
+            if verifyMaximumBrightness { verifiedMaximumDisplayIDs.append(displayID) }
             if delaysWrites, let completion { deferred.append(completion); return true }
             return false
         }
@@ -234,6 +238,7 @@ final class DDCService: @unchecked Sendable {
         try? await Task.sleep(for: .milliseconds(50))
         precondition(DDCService.shared.writes.count == writesBeforeRecovery + 1)
         precondition(DDCService.shared.writes.last == 100)
+        precondition(DDCService.shared.verifiedMaximumRequests == [primary.displayID])
         precondition(service.isDDCAvailable(for: primary.displayID) == true)
         precondition(service.currentSoftwareBrightness(for: primary.displayID) == 1)
         print("PASS: brightness recovers hardware control after a failed DDC read")
@@ -243,6 +248,7 @@ final class DDCService: @unchecked Sendable {
         for _ in 0..<4 { BrightnessKeyService.shared.perform(.primaryUp) }
         precondition(primary.brightness == 75, "Key repeats must accumulate from the target, not in-flight animation")
         precondition(DDCService.shared.writes.count > before, "Key changes must write hardware immediately")
+        precondition(DDCService.shared.verifiedMaximumRequests == [primary.displayID], "Sub-100% requests must stay on the fast write path")
         trackMenu(for: 0.28)
         precondition(primary.brightness == 75, "Menu tracking must not move the published target backwards")
 

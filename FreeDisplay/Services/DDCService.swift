@@ -429,34 +429,37 @@ final class DDCService: ObservableObject, @unchecked Sendable {
 
     /// Asynchronously write a VCP value, retrying up to 3 times.
     /// Invalidates the cache for the written VCP code on success.
+    /// At the brightness ceiling, a valid readback below maximum warrants another write.
     func writeAsync(
         displayID: CGDirectDisplayID,
         command: UInt8,
         value: UInt16,
+        verifyMaximumBrightness: Bool = false,
         completion: (@Sendable (Bool) -> Void)? = nil
     ) {
         let token = routingLock.withLock { generation }
         let key = PendingWriteKey(displayID: displayID, command: command)
+        let request = PendingWrite(value: value, token: token,
+                                   verifyMaximumBrightness: verifyMaximumBrightness && command == Self.brightnessVCP,
+                                   completion: completion)
         // Only the newest value matters; superseded writes are dropped so the serial queue never backs up.
         let needsDrain: Bool = pendingLock.withLock {
             let idle = pendingWrites[key] == nil
-            pendingWrites[key] = PendingWrite(value: value, token: token, completion: completion)
+            pendingWrites[key] = request
             return idle
         }
         guard needsDrain else { return }
         ddcQueue.async {
             while true {
                 guard let next = self.pendingLock.withLock({ self.pendingWrites[key] }) else { return }
-                let ok = self.performWrite(displayID: displayID, command: command, value: next.value, token: next.token)
-                let finished: Bool = self.pendingLock.withLock {
+                let ok = self.performWrite(next, for: key)
+                let finished = self.pendingLock.withLock { () -> PendingWrite? in
                     // A newer value arrived during the I2C transaction: loop instead of finishing.
-                    if let latest = self.pendingWrites[key], latest.value != next.value || latest.token != next.token {
-                        return false
-                    }
-                    self.pendingWrites[key] = nil
-                    return true
+                    guard self.pendingWrites[key]?.matches(next) == true else { return nil }
+                    // An identical newer request can reuse the result, but needs its own completion.
+                    return self.pendingWrites.removeValue(forKey: key)
                 }
-                if finished { next.completion?(ok); return }
+                if let finished { finished.completion?(ok); return }
             }
         }
     }
@@ -465,21 +468,41 @@ final class DDCService: ObservableObject, @unchecked Sendable {
     private struct PendingWrite {
         let value: UInt16
         let token: UInt64
+        let verifyMaximumBrightness: Bool
         let completion: (@Sendable (Bool) -> Void)?
+
+        func matches(_ other: Self) -> Bool {
+            value == other.value && token == other.token && verifyMaximumBrightness == other.verifyMaximumBrightness
+        }
     }
     private var pendingWrites: [PendingWriteKey: PendingWrite] = [:]
     private let pendingLock = NSLock()
 
-    private func performWrite(displayID: CGDirectDisplayID, command: UInt8, value: UInt16, token: UInt64) -> Bool {
+    private func performWrite(_ request: PendingWrite, for key: PendingWriteKey) -> Bool {
+        let (displayID, command) = (key.displayID, key.command)
+        var value = request.value
+        var sawLowerReadback = false
         for attempt in 0..<3 {
-            guard isCurrent(token) else { return false }
-            if writeSynchronous(displayID: displayID, command: command, value: value, token: token) {
-                guard isCurrent(token) else { return false }
+            guard isCurrent(request.token) else { return false }
+            if writeSynchronous(displayID: displayID, command: command, value: value, token: request.token) {
+                guard isCurrent(request.token) else { return false }
                 // Invalidate cached value so next read reflects the new setting.
                 cacheLock.lock()
                 vcpCache[displayID]?[command] = nil
                 cacheLock.unlock()
-                return true
+                guard request.verifyMaximumBrightness else { return true }
+
+                // Give the monitor time to apply Set VCP before asking for the value.
+                Thread.sleep(forTimeInterval: 0.05)
+                if let reading = readSynchronous(displayID: displayID, command: command, token: request.token) {
+                    if reading.current == reading.max { return isCurrent(request.token) }
+                    Self.log.notice("Display \(displayID) brightness read back \(reading.current)/\(reading.max) after requesting maximum")
+                    value = reading.max
+                    sawLowerReadback = true
+                } else if !sawLowerReadback {
+                    // Some monitors accept writes without returning a valid Get VCP reply.
+                    return isCurrent(request.token)
+                }
             }
             if attempt < 2 { Thread.sleep(forTimeInterval: 0.05) }
         }

@@ -1,97 +1,97 @@
 # File Tree — FreeDisplay (Annotated)
 
-> 完整带注释的目录结构。快速参考见 [CLAUDE.md](CLAUDE.md)，模块关系见 [relationships.md](relationships.md)。
+> Annotated project tree. See [CLAUDE.md](CLAUDE.md) for a quick reference and [relationships.md](relationships.md) for module relationships.
 
 ---
 
 ```
 FreeDisplay/
-├── docs/                           # 项目文档目录
-│   ├── roadmap/                    # Phase 规划文档（planner 产出，不要手改结构）
-│   │   ├── CLAUDE.md               # roadmap 总览与当前阶段说明
-│   │   ├── phase-0.md              # Phase 0: 基础脚手架
-│   │   ├── phase-1.md              # Phase 1: 显示器枚举 + 菜单栏入口
-│   │   ├── phase-2.md              # Phase 2: DDC 亮度/对比度控制
-│   │   ├── phase-3.md              # Phase 3: 分辨率切换
-│   │   ├── phase-4.md              # Phase 4: 旋转 + 排列
-│   │   ├── phase-5.md              # Phase 5: 色彩管理（ICC Profile）
-│   │   ├── phase-6.md              # Phase 6: 图像调整（Gamma/软件滤镜）
-│   │   ├── phase-7.md              # Phase 7: 显示器高级管理
-│   │   ├── phase-8.md              # Phase 8: 屏幕镜像
-│   │   ├── phase-9.md              # Phase 9: 屏幕串流 + 画中画
-│   │   ├── phase-10.md             # Phase 10: 虚拟显示器
-│   │   ├── phase-11.md             # Phase 11: 自动亮度 + 配置保护
-│   │   ├── phase-12.md             # Phase 12: 系统颜色取色器 + 视频滤镜 + 设置
-│   │   ├── phase-13.md             # Phase 13: 关键 Bug 修复
-│   │   ├── phase-14.md             # Phase 14: 性能优化
-│   │   ├── phase-15.md             # Phase 15: 其他增强
-│   │   ├── phase-16.md             # Phase 16: HiDPI 虚拟显示器 + 预设
-│   │   └── phase-17.md             # Phase 17: UI/UX 打磨
-│   ├── codemap/                    # 代码导航地图（本目录）
-│   │   ├── CLAUDE.md               # 快速参考索引（模块总览、高风险文件、任务表）
-│   │   ├── file-tree.md            # 完整带注释目录结构（本文件）
-│   │   └── relationships.md        # 模块关系图 + 服务内部依赖 + 数据流
-│   ├── BLOCKING.md                 # 阻塞问题追踪（开工前必读）
+├── docs/                           # Project documentation
+│   ├── roadmap/                    # Phase plans. Preserve the generated structure.
+│   │   ├── CLAUDE.md               # Roadmap overview and current phase
+│   │   ├── phase-0.md              # Phase 0: Project setup
+│   │   ├── phase-1.md              # Phase 1: Display enumeration and menu entry
+│   │   ├── phase-2.md              # Phase 2: DDC brightness and contrast
+│   │   ├── phase-3.md              # Phase 3: Resolution switching
+│   │   ├── phase-4.md              # Phase 4: Rotation and arrangement
+│   │   ├── phase-5.md              # Phase 5: ICC color management
+│   │   ├── phase-6.md              # Phase 6: Gamma and software filters
+│   │   ├── phase-7.md              # Phase 7: Advanced display management
+│   │   ├── phase-8.md              # Phase 8: Mirroring
+│   │   ├── phase-9.md              # Phase 9: Screen streaming and picture-in-picture
+│   │   ├── phase-10.md             # Phase 10: Virtual displays
+│   │   ├── phase-11.md             # Phase 11: Automatic brightness and configuration protection
+│   │   ├── phase-12.md             # Phase 12: System color picker, video filters, and settings
+│   │   ├── phase-13.md             # Phase 13: Critical bug fixes
+│   │   ├── phase-14.md             # Phase 14: Performance
+│   │   ├── phase-15.md             # Phase 15: Additional features
+│   │   ├── phase-16.md             # Phase 16: Virtual HiDPI and presets
+│   │   └── phase-17.md             # Phase 17: UI polish
+│   ├── codemap/                    # Code map
+│   │   ├── CLAUDE.md               # Quick reference covering modules, risks, and common tasks
+│   │   ├── file-tree.md            # Annotated tree (this file)
+│   │   └── relationships.md        # Module relationships, service dependencies, and data flow
+│   ├── BLOCKING.md                 # Blocking issues to check before starting work
 │   ├── brightness-routing.md         # DDC identity routing incident, safeguards and hardware verification
 │   ├── hdr-brightness.md             # HDR/XDR extra brightness: controls, architecture and hardware verification
-│   ├── habits.md                   # 开发偏好与工作习惯记录
-│   ├── lessons.md                  # 踩坑经验与教训
-│   └── ROADMAP.md                  # 总体进度追踪（autopilot 靠此追踪 [x] 标记）
-├── FreeDisplay/                    # Swift 源码目录（xcodegen 自动包含所有 .swift）
-│   ├── App/                        # 应用入口，SwiftUI App 生命周期
-│   │   ├── AppDelegate.swift       # NSApplicationDelegate，单实例、键盘服务启动和退出清理
-│   │   └── FreeDisplayApp.swift    # @main 入口，创建 DisplayManager 并挂载 MenuBarView；改动影响整个 App 初始化链
-│   ├── Models/                     # 数据模型层（纯数据，无副作用）
+│   ├── habits.md                   # Development preferences and working habits
+│   ├── lessons.md                  # Lessons and troubleshooting
+│   └── ROADMAP.md                  # Overall progress tracked through checkboxes
+├── FreeDisplay/                    # Swift sources included by XcodeGen
+│   ├── App/                        # App entry point and SwiftUI lifecycle
+│   │   ├── AppDelegate.swift       # NSApplicationDelegate, single instance, keyboard service startup, and exit cleanup
+│   │   └── FreeDisplayApp.swift    # Creates DisplayManager and installs MenuBarView from the @main entry point
+│   ├── Models/                     # Data models without side effects
 │   │   ├── BrightnessScale.swift          # Shared native/HDR stepping, slider geometry, EDR mapping and legacy-level migration
 │   │   ├── DDCDisplayRouting.swift     # Pure framebuffer-port/monitor identity matching and validated VCP reply parsing
-│   │   ├── DisplayInfo.swift       # ⚠️ 核心显示器模型，12+ @Published 属性；所有 View/Service 均依赖此类，属性增删需全局 grep 同步
-│   │   ├── DisplayMode.swift       # 单个显示模式（分辨率+刷新率+HiDPI 标志）的值类型；枚举逻辑改动影响分辨率切换和模式列表展示
-│   │   └── DisplayPreset.swift     # 显示器配置预设模型：DisplayPreset（预设）+ DisplayPresetEntry（单显示器快照）；Codable，由 PresetService 持久化
-│   ├── Services/                   # 业务逻辑层，与系统框架直接交互
-│   │   ├── ArrangementService.swift        # 通过 CGDisplayConfiguration 读写显示器位置，支持设为主显示器；setPosition/setAsMainDisplay 已异步化，CG 事务在 CGHelpers.runWithTimeout 内执行；改动影响拖拽排列和主显示器切换
-│   │   ├── AutoBrightnessService.swift     # 读取 IOKit AppleLMUController 环境光传感器，定时轮询映射 lux→亮度；改动影响自动亮度精度和电池消耗
+│   │   ├── DisplayInfo.swift       # Core observable display model. Check its view and service consumers when changing properties.
+│   │   ├── DisplayMode.swift       # Display mode value type for resolution, refresh rate, and HiDPI. Enumeration feeds mode selection and display.
+│   │   └── DisplayPreset.swift     # Codable DisplayPreset and per-display DisplayPresetEntry, stored by PresetService
+│   ├── Services/                   # Business logic and system framework integration
+│   │   ├── ArrangementService.swift        # Display positions and primary display. Asynchronous CoreGraphics transactions use CGHelpers.runWithTimeout.
+│   │   ├── AutoBrightnessService.swift     # Reads built-in brightness and scales the external display target.
 │   │   ├── BrightnessKeyService.swift      # Session-stage media/F14/F15 interception, pointer/shortcut routing, persistent health recovery and event diagnostics
 │   │   ├── BrightnessHUDService.swift      # FreeDisplay HUD panels: per-display percentage, native/HDR segments, common-mode dismissal
-│   │   ├── BrightnessService.swift         # 统一亮度接口：内建屏用 IODisplayGetFloatParameter，外接屏用 DDC VCP 0x10；100% 以上委托 HDRBrightnessService，软件调暗统一经 GammaService；滑块/快捷键/预设共用路径
-│   │   ├── CGHelpers.swift                 # 共享 CG 阻塞调用工具：CGHelpers.runWithTimeout(seconds:fallback:operation:) 在后台线程以超时保护运行 WindowServer IPC 阻塞操作；被 ArrangementService、MirrorService、ResolutionService、VirtualDisplayService 使用
-│   │   ├── ColorProfileService.swift       # ICC Profile 枚举（扫描 3 个系统目录）和切换（ColorSync API）；改动影响色彩描述文件列表和切换
-│   │   ├── DDCService.swift                # ⚠️ IOKit I2C DDC/CI 通信核心：端口+唯一物理身份匹配，拒绝索引回退、VCP 回复校验、5 秒 TTL 缓存、配置代次取消和 3 次重试；几乎所有外接显示器功能的底层依赖，改动需极谨慎
-│   │   ├── DisplayManager.swift            # 启动时注册唤醒恢复、DDC 身份快照、ID 重用检查；⚠️ 显示器枚举（CGGetOnlineDisplayList）+ CGDisplay 热插拔回调 + arrangeExternalAboveBuiltin() 自动外接屏定位；@Published displays 被全局注入，改动影响整个显示器列表数据流
-│   │   ├── GammaService.swift              # 软件 Gamma 调整：CGSetDisplayTransferByFormula/Table，支持对比度/增益/色温/量化/反色；所有 gamma/软件亮度写入的唯一入口；改动影响图像调整效果
+│   │   ├── BrightnessService.swift         # Shared brightness path for sliders, shortcuts, and presets. Uses built-in system control, DDC VCP 0x10, GammaService dimming, or HDRBrightnessService above 100%.
+│   │   ├── CGHelpers.swift                 # CGHelpers.runWithTimeout(seconds:fallback:operation:) bounds background WindowServer IPC for arrangement, mirroring, resolution, and virtual displays.
+│   │   ├── ColorProfileService.swift       # Enumerates ICC profiles in three system locations and changes the active profile through ColorSync.
+│   │   ├── DDCService.swift                # DDC/CI over IOKit. Matches ports and unique display identity, validates VCP replies, caches for five seconds, cancels old generations, and retries up to three times.
+│   │   ├── DisplayManager.swift            # Enumerates online displays, handles hot-plug, wake, and reused IDs, manages DDC identity snapshots, and arranges external displays. Publishes the display list globally.
+│   │   ├── GammaService.swift              # Sole writer of gamma and software brightness tables. Supports contrast, gain, temperature, quantization, and inversion.
 │   │   ├── HDRBrightnessService.swift      # Public EDR/Metal multiply overlays, compatible-display default (UUID), three HDR levels, current-headroom mapping, wake/reconnect cleanup
-│   │   ├── HiDPIService.swift              # 写 /Library/Displays/...plist 注入 HiDPI 缩放模式，需管理员权限；改动影响 HiDPI override 生成逻辑
-│   │   ├── LaunchService.swift             # SMAppService 管理开机自启动（macOS 13+）；改动仅影响 Launch at Login 功能
-│   │   ├── MirrorService.swift             # CGDisplayConfiguration 硬件级屏幕镜像的启用/停止；enableMirror/disableMirror 已异步化，CG 事务在 CGHelpers.runWithTimeout 内执行；改动影响镜像功能
-│   │   ├── NotchOverlayManager.swift       # 在内建屏刘海区域创建黑色遮罩 NSWindow（screenSaver 级别）；改动影响刘海遮罩的视觉效果和层级
-│   │   ├── ResolutionService.swift         # 通过 CGConfigureDisplayWithDisplayMode 切换显示模式；applyModeSync 已异步化，整个 CG 事务在 CGHelpers.runWithTimeout 内执行；resolvedTargetDisplayID() 在镜像检测时回退到 VirtualDisplayService；改动影响分辨率切换成功率
-│   │   ├── SettingsService.swift           # UserDefaults + JSON 文件持久化全局和每显示器设置；改动需注意 key 命名（必须 fd. 前缀）和向后兼容
-│   │   ├── UpdateService.swift             # GitHub Releases API 检查新版本，语义化版本比较；改动影响更新检查逻辑
-│   │   ├── VirtualDisplayService.swift     # 虚拟显示器创建/销毁：CGVirtualDisplay 私有 API（vendorID 必须非零如 0xEEEE，主线程创建），HiDPI via 镜像模式，CGHelpers.runWithTimeout 超时保护，hiDPILog 文件调试日志，ObjC 类型 Sendable 扩展；HiDPI 配置仅运行时生效不持久化；改动影响虚拟显示器和 HiDPI 一键预设功能
-│   │   └── PresetService.swift             # 预设管理：保存/加载/应用显示器配置预设；使用 DisplayManagerAccessor 读取当前显示器状态；presets.json 存储在 ~/Library/Application Support/FreeDisplay/
-│   ├── Utilities/                  # 工具扩展
-│   │   └── NSScreenExtension.swift         # NSScreen 扩展：按 CGDirectDisplayID 查找 NSScreen，获取 displayID；被 NotchView、NotchOverlayManager 依赖
-│   ├── FreeDisplay-Bridging-Header.h       # 私有 API 声明：CGVirtualDisplay（macOS 14+）和 IOAVService（Apple Silicon DDC）；属性名已对照 Chromium 源码验证（maxPixelsWide/maxPixelsHigh 非 maxPixelSize）
-│   └── Views/                      # SwiftUI 视图层
-│       ├── ArrangementView.swift           # 多显示器拖拽排列画布（内外屏缩略图区分）+ 设为主显示器按钮；依赖 ArrangementService
-│       ├── AutoBrightnessView.swift        # 自动亮度开关 + 灵敏度滑块 + 环境光 lux 显示；依赖 AutoBrightnessService
+│   │   ├── HiDPIService.swift              # Writes HiDPI display override plists under /Library/Displays/ with administrator authorization.
+│   │   ├── LaunchService.swift             # Manages launch at login through SMAppService.
+│   │   ├── MirrorService.swift             # Starts and stops hardware mirroring with timed asynchronous CoreGraphics transactions.
+│   │   ├── NotchOverlayManager.swift       # Creates a black screenSaver-level NSWindow over the built-in display notch.
+│   │   ├── ResolutionService.swift         # Switches display modes using CGConfigureDisplayWithDisplayMode and timed CG transactions. Includes a virtual display fallback for mirror detection.
+│   │   ├── SettingsService.swift           # Persists global and display settings in UserDefaults and JSON. Use fd. keys and preserve compatibility.
+│   │   ├── UpdateService.swift             # Checks GitHub Releases and compares semantic versions.
+│   │   ├── VirtualDisplayService.swift     # Creates and destroys CGVirtualDisplay instances on the main thread using a nonzero vendor ID such as 0xEEEE. Uses timeout protection, hiDPILog diagnostics, and Sendable extensions.
+│   │   └── PresetService.swift             # Captures current displays through DisplayManagerAccessor and saves, loads, and applies presets from ~/Library/Application Support/FreeDisplay/presets.json.
+│   ├── Utilities/                  # Utility extensions
+│   │   └── NSScreenExtension.swift         # Finds NSScreen by CGDirectDisplayID and exposes the screen's display ID. Used by notch controls.
+│   ├── FreeDisplay-Bridging-Header.h       # Declares CGVirtualDisplay and IOAVService. Chromium's reference uses maxPixelsWide and maxPixelsHigh.
+│   └── Views/                      # SwiftUI views
+│       ├── ArrangementView.swift           # Drag-and-drop arrangement with distinct built-in and external thumbnails and a primary display action.
+│       ├── AutoBrightnessView.swift        # Automatic brightness toggle, sensitivity slider, and built-in brightness readout.
 │       ├── BrightnessHUDView.swift         # Read-only brightness HUD: native orange bar plus three blue HDR steps
-│       ├── BrightnessSliderView.swift      # 单显示器 + 组合亮度滑块，HDR/XDR 开关、100% 分界、110/120/130 HDR 步进与键盘状态同步；依赖 BrightnessService + HDRBrightnessService
-│       ├── ColorProfileView.swift          # ICC Profile 列表（推荐/全部分组）和切换；依赖 ColorProfileService
-│       ├── DisplayDetailView.swift         # ⚠️ 每显示器展开面板，可折叠 Section 的容器（三组分组）；新增/删除 Section 都要改此文件，且需同步 MenuBarView
-│       ├── DisplayModeListView.swift       # 分辨率模式列表（HiDPI/原生/其他分组）、收藏置顶星标、点击切换；依赖 ResolutionService
-│       ├── ImageAdjustmentView.swift       # 11 个图像调整滑块（对比度/Gamma/增益/色温/各通道/量化/反色）；依赖 GammaService
-│       ├── MainDisplayView.swift           # "设为主显示屏"行，当前已是主屏时显示状态标签；依赖 ArrangementService
-│       ├── MenuBarView.swift               # ⚠️ 菜单栏主视图：显示器列表 + 展开/折叠 + 工具区 + 设置区 + PresetListView；是所有功能的入口容器，改动影响全局布局
-│       ├── NotchView.swift                 # 刘海信息显示 + 遮罩开关（仅有刘海的内建屏显示）；依赖 NotchOverlayManager
-│       ├── ResolutionSliderView.swift      # 分辨率横向拖动滑块（松手生效）；依赖 ResolutionService，读取 DisplayInfo.availableModes
-│       ├── SystemColorView.swift           # 系统取色器（NSColorSampler）+ HEX/RGB/HSB 显示 + 历史记录；依赖 SettingsService 持久化颜色历史
-│       ├── HiDPIView.swift                 # HiDPI Override 状态行（plist 方案）+ 写入/还原按钮；依赖 HiDPIService
-│       ├── VirtualDisplayView.swift        # 虚拟显示器配置列表 + 创建表单（预设分辨率）+ HiDPI 一键预设；依赖 VirtualDisplayService
-│       └── SavePresetView.swift            # 保存当前显示器状态为预设；内联表单（名称 + 图标选择器）；调用 PresetService.captureCurrentState + addPreset
-├── FreeDisplay.xcodeproj/          # Xcode 项目文件（由 xcodegen 生成，不要手动编辑）
-├── .gitignore                      # Git 忽略规则
+│       ├── BrightnessSliderView.swift      # Per-display and combined sliders with a 100% boundary, HDR toggle, stepped boost, and keyboard synchronization.
+│       ├── ColorProfileView.swift          # Recommended and all ICC profiles and switching through ColorProfileService.
+│       ├── DisplayDetailView.swift         # Expandable per-display controls grouped into sections. Coordinate additions and removals with MenuBarView.
+│       ├── DisplayModeListView.swift       # Native, HiDPI, and other modes with favorites and click-to-switch.
+│       ├── ImageAdjustmentView.swift       # Contrast, gamma, gain, color temperature, channel adjustments, quantization, and inversion through GammaService.
+│       ├── MainDisplayView.swift           # Sets or identifies the primary display through ArrangementService.
+│       ├── MenuBarView.swift               # Menu bar root with display cards, tools, settings, and PresetListView.
+│       ├── NotchView.swift                 # Notch information and mask toggle for built-in displays with a notch.
+│       ├── ResolutionSliderView.swift      # Horizontal mode slider that applies on release and reads DisplayInfo.availableModes.
+│       ├── SystemColorView.swift           # NSColorSampler, HEX/RGB/HSB values, and persistent color history through SettingsService.
+│       ├── HiDPIView.swift                 # Shows, installs, and removes HiDPI plist overrides through HiDPIService.
+│       ├── VirtualDisplayView.swift        # Lists and creates virtual displays through VirtualDisplayService.
+│       └── SavePresetView.swift            # Saves the current setup with a preset name and icon through PresetService.
+├── FreeDisplay.xcodeproj/          # Xcode project generated by XcodeGen
+├── .gitignore                      # Git ignore rules
 ├── tests/                         # BrightnessRegression/run-brightness.sh: services/rendering with stubbed hardware; DDCRoutingRegression/run-ddc-routing.sh: real DDC matcher/parser/queue
-├── build.sh                        # 快速构建脚本
-├── CLAUDE.md                       # Claude 上下文入口（项目规则、决策约定）
-└── project.yml                     # xcodegen 配置，改动后必须重新运行 xcodegen generate
+├── build.sh                        # Build and package script
+├── CLAUDE.md                       # Local project guidance and implementation decisions
+└── project.yml                     # XcodeGen configuration. Regenerate the project after editing.
 ```

@@ -1,7 +1,7 @@
 import AppKit
 import CoreGraphics
 import Combine
-import ApplicationServices
+@preconcurrency import ApplicationServices
 import os
 
 // MARK: - C Event Tap Callback
@@ -39,6 +39,25 @@ final class BrightnessKeyService: ObservableObject, @unchecked Sendable {
     @Published private(set) var lastReceivedKey: String?
     @Published private(set) var lastKeyEventDisplayName: String?
     @Published private(set) var lastActionDescription: String?
+    @Published private(set) var permissions = Permissions.current
+
+    struct Permissions: Equatable {
+        let accessibility: Bool
+        let inputMonitoring: Bool
+
+        static var current: Self {
+            Self(accessibility: AXIsProcessTrusted(), inputMonitoring: CGPreflightListenEventAccess())
+        }
+    }
+
+    enum Permission {
+        case accessibility, inputMonitoring
+
+        var settingsURL: URL? {
+            let pane = self == .accessibility ? "Privacy_Accessibility" : "Privacy_ListenEvent"
+            return URL(string: "x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?\(pane)")
+        }
+    }
 
     // MARK: - Private State
 
@@ -46,7 +65,6 @@ final class BrightnessKeyService: ObservableObject, @unchecked Sendable {
     private var runLoopSource: CFRunLoopSource?
     private var selfRetained: Unmanaged<BrightnessKeyService>?
     private var pollTimer: Timer?
-    private var permissionSnapshot: Int?
     private var settingsSubscriptions = Set<AnyCancellable>()
 
     // Read from the nonisolated tap callback, which only ever runs on the main thread.
@@ -62,12 +80,12 @@ final class BrightnessKeyService: ObservableObject, @unchecked Sendable {
 
     // MARK: - Start / Stop
 
-    /// Installs the event tap. Requires Accessibility and Input Monitoring access.
+    /// Installs the event tap when macOS authorizes keyboard access.
     /// Safe to call repeatedly; an existing tap is kept.
     func start() {
         observeSettings()
         startHealthMonitorIfNeeded()
-        if let eventTap, CFMachPortIsValid(eventTap), CGEvent.tapIsEnabled(tap: eventTap) { return }
+        if !refreshPermissions(), let eventTap, CFMachPortIsValid(eventTap), CGEvent.tapIsEnabled(tap: eventTap) { return }
         removeTap()
 
         let retained = Unmanaged.passRetained(self)
@@ -116,7 +134,6 @@ final class BrightnessKeyService: ObservableObject, @unchecked Sendable {
     func stop() {
         pollTimer?.invalidate()
         pollTimer = nil
-        permissionSnapshot = nil
         removeTap()
     }
 
@@ -140,11 +157,21 @@ final class BrightnessKeyService: ObservableObject, @unchecked Sendable {
         Self.isRecording = recording
     }
 
-    @discardableResult
-    func requestInputMonitoringPermission() -> Bool {
-        let granted = CGRequestListenEventAccess()
-        if granted { start() }
-        return granted
+    func requestPermission(_ permission: Permission) {
+        let granted: Bool
+        switch permission {
+        case .accessibility:
+            let options = [kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String: true] as CFDictionary
+            granted = AXIsProcessTrustedWithOptions(options)
+        case .inputMonitoring:
+            granted = CGRequestListenEventAccess()
+        }
+        if granted { restart() }
+        else { openPermissionSettings(permission) }
+    }
+
+    func openPermissionSettings(_ permission: Permission) {
+        if let url = permission.settingsURL { NSWorkspace.shared.open(url) }
     }
 
     // MARK: - Settings Observation
@@ -168,7 +195,6 @@ final class BrightnessKeyService: ObservableObject, @unchecked Sendable {
 
     private func startHealthMonitorIfNeeded() {
         guard pollTimer == nil else { return }
-        permissionSnapshot = currentPermissionSnapshot
         let timer = Timer(timeInterval: 2, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated { self?.checkTapHealth() }
         }
@@ -176,14 +202,15 @@ final class BrightnessKeyService: ObservableObject, @unchecked Sendable {
         pollTimer = timer
     }
 
-    private var currentPermissionSnapshot: Int {
-        (AXIsProcessTrusted() ? 1 : 0) | (CGPreflightListenEventAccess() ? 2 : 0)
+    private func refreshPermissions() -> Bool {
+        let current = Permissions.current
+        guard current != permissions else { return false }
+        permissions = current
+        return true
     }
 
     private func checkTapHealth() {
-        let permissions = currentPermissionSnapshot
-        if permissions != permissionSnapshot {
-            permissionSnapshot = permissions
+        if refreshPermissions() {
             // A port created before a grant change may retain a filtered event mask.
             removeTap()
         }

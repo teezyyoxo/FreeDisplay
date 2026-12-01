@@ -1,62 +1,62 @@
-# Phase 21: 功能精简 — 删除无用功能
+# Phase 21: Feature cleanup
 
-> 状态: 完成 | 预计: 中等复杂度
+> Complete. Estimated complexity was medium.
 
-## 目标
+## Goal
 
-删除不实用的功能（旋转、串流/PiP、色彩模式反色、镜像 UI），精简代码库，减少维护负担。
+Reduce maintenance by removing display rotation, streaming, picture-in-picture, the separate color mode controls, and the mirroring UI.
 
-## 任务
+## Tasks
 
-### Task 1: 删除旋转功能
-- [x] 删除 `Services/RotationService.swift`
-- [x] 删除 `Views/RotationView.swift`
-- [x] `DisplayDetailView.swift`：移除 `showRotation` 状态、旋转 DetailRow、RotationView embed、loadExpanded/saveExpanded("rotation")
-- [x] `DisplayInfo.swift`：移除 `rotation: Double` 属性（grep 确认无其他引用）
-- [x] `ConfigProtectionService.swift`：移除 `RotationService.shared.setRotation` 调用（约 2 处）、`ProtectedItems.rotation` 字段、`DisplayConfig.rotation` 字段
-- [x] `ConfigProtectionView.swift`：移除旋转保护 toggle
+### Task 1: Remove rotation
+- [x] Remove `Services/RotationService.swift`.
+- [x] Remove `Views/RotationView.swift`.
+- [x] In `DisplayDetailView.swift`, remove `showRotation`, the rotation DetailRow, RotationView, and loadExpanded/saveExpanded("rotation").
+- [x] Remove `rotation: Double` from `DisplayInfo.swift` and check for remaining references.
+- [x] In `ConfigProtectionService.swift`, remove the calls to `RotationService.shared.setRotation` and the `ProtectedItems.rotation` and `DisplayConfig.rotation` fields.
+- [x] Remove the rotation protection toggle from `ConfigProtectionView.swift`.
 
-**实现提示**: 先 grep `RotationService\|RotationView\|\.rotation` 找到所有引用，逐个清理。
+**Implementation note.** Search for `RotationService\|RotationView\|\.rotation` to find all references before removal.
 
-### Task 2: 删除串流 + PiP + 视频滤镜
-- [x] 删除 `Services/ScreenCaptureService.swift`
-- [x] 删除 `ViewModels/StreamViewModel.swift`
-- [x] 删除 `Views/StreamControlView.swift`
-- [x] 删除 `Views/StreamWindow.swift`
-- [x] 删除 `Views/PiPControlView.swift`
-- [x] 删除 `Views/PiPWindow.swift`
-- [x] 删除 `Views/VideoFilterWindow.swift`
-- [x] `DisplayDetailView.swift`：移除 `showStream`、`showPiP` 状态 + 对应的 DetailRow + embed
-- [x] `MenuBarView.swift`：移除 VideoFilterMenuEntry、SystemColorMenuEntry（如有）
+### Task 2: Remove streaming, PiP, and video filters
+- [x] Remove `Services/ScreenCaptureService.swift`.
+- [x] Remove `ViewModels/StreamViewModel.swift`.
+- [x] Remove `Views/StreamControlView.swift`.
+- [x] Remove `Views/StreamWindow.swift`.
+- [x] Remove `Views/PiPControlView.swift`.
+- [x] Remove `Views/PiPWindow.swift`.
+- [x] Remove `Views/VideoFilterWindow.swift`.
+- [x] In `DisplayDetailView.swift`, remove `showStream`, `showPiP`, their DetailRows, and their embedded views.
+- [x] Remove VideoFilterMenuEntry and SystemColorMenuEntry from `MenuBarView.swift` where present.
 
-**实现提示**: 这 7 个文件是孤岛，删除后 grep `ScreenCaptureService\|StreamViewModel\|StreamControlView\|PiPControlView\|PiPWindow\|VideoFilter` 确认无残留引用。
+**Implementation note.** Verify that `ScreenCaptureService\|StreamViewModel\|StreamControlView\|PiPControlView\|PiPWindow\|VideoFilter` has no remaining references after removing the seven isolated files.
 
-### Task 3: 删除色彩模式（反色/灰阶）和镜像 UI
-- [x] 删除 `Views/ColorModeView.swift`
-- [x] 删除 `Views/MirrorView.swift`（保留 `Services/MirrorService.swift`，HiDPI 依赖）
-- [x] `DisplayDetailView.swift`：移除 `showColorMode`、`showMirror` 状态 + 对应 DetailRow + embed
-- [x] `DisplayDetailView.swift`：清理 `colorModeDesc` 相关状态（`colorSpaceName` 保留，ColorProfile 需要）
+### Task 3: Remove color mode and mirroring controls
+- [x] Remove `Views/ColorModeView.swift`, including its inversion and grayscale controls.
+- [x] Remove `Views/MirrorView.swift`. HiDPI still depends on `Services/MirrorService.swift`.
+- [x] In `DisplayDetailView.swift`, remove `showColorMode`, `showMirror`, their DetailRows, and their embedded views.
+- [x] Remove the `colorModeDesc` state from `DisplayDetailView.swift`. ColorProfile needs `colorSpaceName`.
 
-**实现提示**: MirrorService.swift 不能删！VirtualDisplayService 的 HiDPI 功能依赖 MirrorService.enableMirror/disableMirror。
+**Implementation note.** Keep MirrorService.swift because VirtualDisplayService's HiDPI path calls MirrorService.enableMirror and disableMirror.
 
-### Task 4: 编译验证 + 清理
-- [x] `xcodegen generate && xcodebuild -scheme FreeDisplay -configuration Debug build`
-- [x] 更新 `docs/CODEMAP.md`：移除已删除文件的记录
-- [x] 更新 `README.md`：从功能列表中移除已删除功能
-- [x] 更新 `CHANGELOG.md`：添加 v1.1.0 条目记录功能精简
+### Task 4: Build and documentation cleanup
+- [x] Run `xcodegen generate && xcodebuild -scheme FreeDisplay -configuration Debug build`.
+- [x] Remove deleted files from `docs/CODEMAP.md`.
+- [x] Remove deleted features from `README.md`.
+- [x] Record the cleanup under v1.1.0 in `CHANGELOG.md`.
 
-## 验收标准
+## Acceptance criteria
 
 ```bash
-# 编译通过
+# Build successfully
 xcodebuild -scheme FreeDisplay -configuration Debug build 2>&1 | tail -3
 
-# 确认文件已删除
+# Confirm files were removed
 ls FreeDisplay/Services/RotationService.swift 2>&1  # should not exist
 ls FreeDisplay/Views/RotationView.swift 2>&1         # should not exist
 ls FreeDisplay/Views/StreamControlView.swift 2>&1    # should not exist
 
-# 确认无残留引用
+# Check for remaining references
 grep -r "RotationService\|RotationView\|StreamControlView\|PiPControlView\|ColorModeView\|MirrorView" FreeDisplay/ --include="*.swift" | grep -v "^Binary"
 # should return nothing
 ```

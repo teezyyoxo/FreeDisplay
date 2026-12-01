@@ -338,7 +338,8 @@ final class BrightnessService: @unchecked Sendable {
             ddcWriteRevision[displayID, default: 0] &+= 1
             let writeRevision = ddcWriteRevision[displayID, default: 0]
             DDCService.shared.writeAsync(
-                displayID: displayID, command: DDCService.brightnessVCP, value: value
+                displayID: displayID, command: DDCService.brightnessVCP, value: value,
+                verifyMaximumBrightness: hardwareBrightness == 100
             ) { [weak self, weak display] success in
                 guard let self else { return }
                 Task { @MainActor in

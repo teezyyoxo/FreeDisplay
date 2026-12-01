@@ -1,10 +1,10 @@
 # Module Relationships — FreeDisplay
 
-> 模块关系图、Services 内部依赖、数据流。快速参考见 [CLAUDE.md](CLAUDE.md)，文件树见 [file-tree.md](file-tree.md)。
+> Module relationships, dependencies between services, and data flow. See [CLAUDE.md](CLAUDE.md) for a quick reference and [file-tree.md](file-tree.md) for file locations.
 
 ---
 
-## 模块关系图 / Module Relationship Diagram
+## Module relationship diagram
 
 ```
 App (FreeDisplayApp)
@@ -12,7 +12,7 @@ App (FreeDisplayApp)
         └── @Published [DisplayInfo]
               └── MenuBarView (@EnvironmentObject DisplayManager)
                     ├── DisplayRowView
-                    │     └── DisplayDetailView  ← 12 Sections（三组分组）
+                    │     └── DisplayDetailView  ← 12 sections in three groups
                     │           ├── BrightnessSliderView     → BrightnessService → DDCService
                     │           ├── ResolutionSliderView     → ResolutionService
                     │           ├── DisplayModeListView      → ResolutionService
@@ -30,52 +30,52 @@ App (FreeDisplayApp)
 
 ---
 
-## Services 层内部依赖 / Services Internal Dependencies
+## Service dependencies
 
 ```
-BrightnessService ──────────→ DDCService (外接屏 DDC 亮度读写)
-AutoBrightnessService ──────→ BrightnessService (映射 lux→亮度后调用)
-DisplayManager ─────────────→ BrightnessService (刷新时异步初始化亮度)
+BrightnessService ──────────→ DDCService (read and write external monitor brightness)
+AutoBrightnessService ──────→ BrightnessService (apply the computed brightness)
+DisplayManager ─────────────→ BrightnessService (initialize brightness asynchronously during refresh)
                ─────────────→ ArrangementService (setAsMainDisplay)
-               ─────────────→ arrangeExternalAboveBuiltin() (热插拔后自动定位外接屏)
+               ─────────────→ arrangeExternalAboveBuiltin() (automatic arrangement on hot-plug)
 
-CGHelpers (共享工具) ────────→ 被以下 Service 使用（WindowServer IPC 超时保护）:
-  ArrangementService (setPosition/setAsMainDisplay CG 事务)
-  MirrorService (enableMirror/disableMirror CG 事务)
-  ResolutionService (applyModeSync CG 事务)
-  VirtualDisplayService (CGVirtualDisplay apply 事务)
+CGHelpers (shared utility) ─→ WindowServer IPC timeout protection:
+  ArrangementService (setPosition/setAsMainDisplay CG transactions)
+  MirrorService (enableMirror/disableMirror CG transactions)
+  ResolutionService (applyModeSync CG transaction)
+  VirtualDisplayService (CGVirtualDisplay apply transaction)
 
-GammaService (gamma 所有者) ─→ 唯一写入 CGSetDisplayTransferByFormula/Table 的 Service
-  BrightnessService ─────────→ GammaService (软件亮度通过 GammaService 写入，不直接写 CG)
-  ❌ View 层不得直接调 CGSetDisplayTransferByFormula/Table
-  ❌ 不得使用 CGDisplayRestoreColorSyncSettings()（全局），改用 GammaService.resetSingleDisplay(displayID)
+GammaService ───────────────→ sole writer of CGSetDisplayTransferByFormula/Table
+  BrightnessService ────────→ GammaService (write software brightness)
+  Views must use GammaService for gamma changes.
+  Use GammaService.resetSingleDisplay(displayID) for per-display reset.
 
-ResolutionService ──────────→ VirtualDisplayService.virtualDisplayID(for:) (镜像检测 fallback)
+ResolutionService ──────────→ VirtualDisplayService.virtualDisplayID(for:) (mirror detection fallback)
 ```
 
 ---
 
-## 数据流 / Data Flow
+## Data flow
 
 ```
-单向数据流（响应式）：
+One-way data flow:
   CGDisplayAPI / IOKit → Services → DisplayInfo (@Published) → Views (reactive SwiftUI)
   User interaction    → Views   → Services → Hardware
 
-睡眠/唤醒数据流：
+Sleep and wake:
   NSWorkspace.didWakeNotification → AppDelegate
     → GammaService.reapplyIfNeeded()
     → BrightnessService.reapplySoftwareBrightnessIfNeeded()
 
-热插拔数据流：
+Hot-plug:
   CGDisplayRegisterReconfigurationCallback → DisplayManager.displayReconfigCallback
     → refreshDisplays()
     → arrangeExternalAboveBuiltin()
-    → @Published displays 更新 → 全局 View 重渲染
+    → update @Published displays → views redraw
 
-虚拟显示器数据流（运行时，不持久化）：
+Historical virtual HiDPI flow (session only):
   VirtualDisplayView → VirtualDisplayService.enableHiDPIVirtual()
-    → CGVirtualDisplay(descriptor:) [主线程，vendorID=0xEEEE]
-    → MirrorService.enableMirror() [后台，CGHelpers.runWithTimeout]
-    → HiDPI 模式可用（重启后消失）
+    → CGVirtualDisplay(descriptor:) [main thread, vendorID=0xEEEE]
+    → MirrorService.enableMirror() [background, CGHelpers.runWithTimeout]
+    → HiDPI modes become available until restart
 ```

@@ -21,3 +21,11 @@ DisplayManager registers wake recovery at initialization. After WindowServer set
 - Connected hardware: corrected read-only probe returned G32=100%, HP=57%. Setting G32 to 70% was accepted and read back as 70%, while HP remained 57%. The original G32 hardware value was then restored. This verifies physical command/readback isolation; it does not measure panel luminance.
 
 For a manual check after cable reconnect or real sleep/wake, lower G32 below 100% using its slider and the primary shortcut while watching HP, then repeat for HP. Cross 100% on G32 to verify HDR transitions. Do not infer hardware isolation from HUD percentages alone. Real sleep/wake and cable reconnect require a separate physical check.
+
+## Maximum brightness readback
+
+On December 1, 2026, FreeDisplay showed a saved 100% target for the HP 27b Curved, with a neutral software dimming factor. The HP answered 75/100 over DDC. A write to the identified HP brought it to 100/100. The Gigabyte's backlight read 100/100 before and after.
+
+At the hardware ceiling, FreeDisplay now compares its write with a fresh DDC read. If the verified response is below maximum, it retries with the maximum reported by that monitor. An unsupported readback preserves write-only behavior. An identical pending request receives the latest completion so its brightness revision can process the result.
+
+The live test deliberately sent raw 75 with maximum verification enabled. The HP reported 75/100, then the retry reached 100/100. The Gigabyte's hardware backlight remained at 100/100. The Debug build, the DDC regression, and the small-window brightness regression passed.

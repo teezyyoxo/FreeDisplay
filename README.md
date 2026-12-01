@@ -31,6 +31,8 @@
 
 ## Screenshots
 
+The two menu screenshots show the v1.0.1 interface. The brightness features below describe v1.1.2.
+
 <table>
   <tr>
     <td align="center" width="50%">
@@ -70,9 +72,9 @@
 ### Brightness
 
 - **Hardware brightness and contrast (DDC/CI)** for external displays, over IOKit I2C on Intel and IOAVService on Apple Silicon.
-- **Software brightness** through per-display gamma tables, with smooth transitions.
-- **HDR / XDR extra brightness** enabled by default on compatible displays, with three steps at **110%, 120%, and 130%** and an optional per-display opt-out. See [HDR brightness](docs/hdr-brightness.md).
-- **Brightness keys for external displays.** The keys adjust the display under the mouse pointer. FreeDisplay's HUD shows the display, percentage, and HDR step count. Media keys and keyboards that send F14 and F15 are supported.
+- **Software dimming** extends the external display's range below 20% and provides a fallback when FreeDisplay cannot reliably access hardware brightness.
+- **HDR / XDR extra brightness** offers three steps at **110%, 120%, and 130%** when macOS reports sufficient headroom and the feature is enabled. Desktop boost currently has no sustained visible effect on the Gigabyte G32QC A tested on macOS 26.7.1. See [HDR brightness and known limitations](docs/hdr-brightness.md).
+- **Brightness keys for external displays.** The keys adjust the display under the mouse pointer. FreeDisplay's HUD shows the display, percentage, and HDR step count. Media keys and keyboards that send F14 and F15 are supported. Hold **Shift** for 1% adjustments through 100%, subject to your configured shortcuts.
 - **Custom shortcuts** for the primary display, the secondary display, both displays, and "match secondary to primary".
 - **Auto brightness** that follows the built-in display's brightness.
 
@@ -106,7 +108,7 @@
 
 ### Download
 
-1. Download the latest FreeDisplay ZIP from [Releases](https://github.com/teezyyoxo/FreeDisplay/releases/latest).
+1. Download **FreeDisplay-1.1.2.zip** from the [v1.1.2 release](https://github.com/teezyyoxo/FreeDisplay/releases/tag/v1.1.2). See [Releases](https://github.com/teezyyoxo/FreeDisplay/releases/latest) for newer versions.
 2. Unzip it and move **FreeDisplay.app** to **Applications**.
 3. Open FreeDisplay. The current release is development-signed and not notarized.
 
@@ -139,10 +141,10 @@ Running `./build.sh` also builds a DMG, exporting ad-hoc signed by default. A gi
 
 | Permission | Why |
 |------------|-----|
-| **Accessibility** | Intercept brightness keys and shortcuts |
-| **Input Monitoring** | See key presses system-wide |
+| **Accessibility** | Intercept brightness keys and shortcuts and see key presses system-wide |
+| **Input Monitoring** | See key presses system-wide if configured separately |
 
-Grant both to FreeDisplay itself, not to the app that launched it. **Settings → Brightness Keys** shows whether each is granted.
+**Settings → Brightness Keys** shows the permission status, keyboard monitor, and path of the running app. Grant Accessibility to that exact bundle. If macOS cannot grant access when you click **Request**, FreeDisplay opens the appropriate privacy pane. Xcode Debug builds appear as **FreeDisplay Debug** with separate permissions. Quit the installed app before running Debug from Xcode.
 
 FreeDisplay needs no internet connection. The only network request is the optional update check against the GitHub Releases API.
 
@@ -151,7 +153,7 @@ FreeDisplay needs no internet connection. The only network request is the option
 ## How it works
 
 - **External monitors:** DDC/CI over I2C (Intel) or IOAVService (Apple Silicon) controls hardware brightness, contrast, and more.
-- **Built-in display:** CoreGraphics gamma tables provide software brightness.
+- **Built-in display:** FreeDisplay uses the system brightness controls, with an IOKit fallback.
 - **Brightness keys:** a CGEventTap intercepts the keys and routes them to the display under your pointer.
 - **Auto brightness:** the built-in display's brightness is read through the CoreDisplay private API, and external displays follow it proportionally.
 - **HiDPI:** display override plists give persistent HiDPI modes. A replug is needed before macOS loads them.
@@ -183,6 +185,8 @@ Issues and pull requests are welcome.
 - Swift 6 with `SWIFT_STRICT_CONCURRENCY: minimal`.
 - MVVM: View → ViewModel → Service.
 - Keep personal signing details in `Config/Local.xcconfig`, never in tracked files.
+
+Run `xcodebuild -scheme FreeDisplay -configuration Debug build` and `bash tests/run-ddc-routing.sh`. In a macOS desktop session, run `bash tests/run-brightness.sh` to exercise brightness controls and HDR rendering with stubbed hardware writes. For HDR changes, also compare 100% and 130% on a physical HDR panel. See [HDR verification](docs/hdr-brightness.md) and [DDC verification](docs/brightness-routing.md).
 
 ---
 
