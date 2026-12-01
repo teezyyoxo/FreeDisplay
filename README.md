@@ -118,6 +118,8 @@ macOS may ask you to grant the permissions below again after an update.
 
 ### Build from source
 
+Generate `FreeDisplay.xcodeproj` from `project.yml` before opening the project in Xcode or running `xcodebuild` directly.
+
 ```bash
 brew install xcodegen
 git clone https://github.com/teezyyoxo/FreeDisplay.git
@@ -133,7 +135,7 @@ CODE_SIGN_IDENTITY = <your certificate name or SHA-1>
 DEVELOPMENT_TEAM = <your team ID>
 ```
 
-Running `./build.sh` also builds a DMG, exporting ad-hoc signed by default. A gitignored `ExportOptions.local.plist` overrides the export options.
+With XcodeGen installed, `./build.sh` generates the project and builds a DMG, exporting ad-hoc signed by default. A gitignored `ExportOptions.local.plist` overrides the export options.
 
 ---
 
@@ -181,7 +183,7 @@ FreeDisplay/
 
 Issues and pull requests are welcome.
 
-- Edit `project.yml`, not the `.xcodeproj`, then run `xcodegen generate`.
+- Edit `project.yml` and run `xcodegen generate` to apply changes to the local Xcode project.
 - Swift 6 with `SWIFT_STRICT_CONCURRENCY: minimal`.
 - MVVM: View → ViewModel → Service.
 - Keep personal signing details in `Config/Local.xcconfig`, never in tracked files.

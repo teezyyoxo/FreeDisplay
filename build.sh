@@ -16,6 +16,15 @@ build_hash_of() {
     /usr/libexec/PlistBuddy -c 'Print :FDBuildHash' "$1/Contents/Info.plist"
 }
 
+if ! command -v xcodegen >/dev/null 2>&1; then
+    echo 'XcodeGen is required. Install it with brew install xcodegen.' >&2
+    exit 1
+fi
+
+cd "$PROJECT_ROOT"
+echo "==> Generating Xcode project…"
+xcodegen generate
+
 echo "==> Cleaning build dir…"
 rm -rf "$BUILD_DIR"
 mkdir -p "$BUILD_DIR"

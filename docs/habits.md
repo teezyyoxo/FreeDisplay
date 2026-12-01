@@ -5,7 +5,7 @@
 ## Build and test
 
 - Debug build from the checkout root: `xcodebuild -scheme FreeDisplay -configuration Debug build 2>&1 | tail -5`
-- Generate the Xcode project with `xcodegen generate` after changing project.yml.
+- Run `xcodegen generate` after cloning or changing `project.yml`. The packaging script generates the project before archiving.
 - Use the last few lines of build output for a quick status check.
 
 ## Code style

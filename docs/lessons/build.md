@@ -4,6 +4,7 @@
 
 ## Xcode and builds
 
+- Keep the generated `FreeDisplay.xcodeproj` gitignored and use `project.yml` for shared settings. Generate the project before invoking Xcode or `xcodebuild` in a fresh checkout. `./build.sh` handles generation for release packaging.
 - Set `GENERATE_INFOPLIST_FILE: YES` in project.yml to generate Info.plist.
 - If calling `SCShareableContent.current` from `@MainActor` produces a Sendable error even with minimal concurrency checks, use `@preconcurrency import ScreenCaptureKit`.
 - For singleton Sendable errors, use `@unchecked Sendable` where appropriate and set `SWIFT_STRICT_CONCURRENCY: minimal`.
