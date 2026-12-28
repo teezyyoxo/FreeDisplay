@@ -30,8 +30,8 @@
 
   <g font-family="-apple-system, 'SF Pro Display', 'Segoe UI', Helvetica, Arial, sans-serif" fill="#ffffff">
     <text x="320" y="176" font-size="84" font-weight="700" letter-spacing="-2">FreeDisplay</text>
-    <text x="324" y="224" font-size="24" fill="#cdd6ff" fill-opacity="0.92">Free, open-source display control for macOS</text>
-    <text x="324" y="268" font-size="20" fill="#9fb0ff" fill-opacity="0.85">DDC  ·  HiDPI  ·  Presets  ·  Shortcuts</text>
+    <text x="324" y="224" font-size="24" fill="#cdd6ff" fill-opacity="0.92">Display control for macOS and Windows</text>
+    <text x="324" y="268" font-size="20" fill="#9fb0ff" fill-opacity="0.85">Hardware brightness  ·  Keyboard shortcuts</text>
   </g>
 
   <g transform="translate(900 70)">

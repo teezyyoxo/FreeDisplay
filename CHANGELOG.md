@@ -4,6 +4,12 @@ All notable changes to FreeDisplay are documented here.
 
 ---
 
+## Windows 0.1.0 preview 1
+
+- Adjust external DDC/CI monitors from a portable system tray app. Use F1/F2, Ctrl+Alt+Down/Up or dedicated screen brightness keys. Hold Shift for 1% steps.
+- Choose a target, view the last shortcut received and adjust individual monitors with sliders. FreeDisplay rechecks brightness after idle and verifies writes against the monitor.
+- Package a Windows x64 ZIP and SHA-256 checksum with PowerShell. The Windows preview has its own release tags and leaves the macOS update channel unchanged.
+
 ## v1.1.2 (2026-12-01)
 
 - Translate the project documentation and roadmap into English.

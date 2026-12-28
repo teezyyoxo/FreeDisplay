@@ -1,24 +1,26 @@
 <p align="center">
-  <img src="docs/images/banner.svg" alt="FreeDisplay: free, open-source display control for macOS" width="100%">
+  <img src="docs/images/banner.svg" alt="FreeDisplay for macOS and Windows" width="100%">
 </p>
+
+## Downloads
+
+| Platform | Latest version | Requirements |
+| --- | --- | --- |
+| macOS | [**Download FreeDisplay 1.1.2 · ZIP**](https://github.com/teezyyoxo/FreeDisplay/releases/download/v1.1.2/FreeDisplay-1.1.2.zip) | macOS 14 or later |
+| Windows | [**Download 0.1.0 preview 1 · ZIP**](https://github.com/teezyyoxo/FreeDisplay/releases/download/windows-v0.1.0-preview.1/FreeDisplay-Windows-0.1.0-preview.1-x64.zip) · [SHA-256](https://github.com/teezyyoxo/FreeDisplay/releases/download/windows-v0.1.0-preview.1/FreeDisplay-Windows-0.1.0-preview.1-x64.zip.sha256) | Windows 10 or 11 x64, .NET Framework 4.8, DDC/CI monitor |
+
+[All releases](https://github.com/teezyyoxo/FreeDisplay/releases) · [Installation](#installation) · [Screenshots](#screenshots) · [Report an issue](https://github.com/teezyyoxo/FreeDisplay/issues)
 
 <p align="center">
   <a href="https://github.com/teezyyoxo/FreeDisplay/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/teezyyoxo/FreeDisplay?style=flat-square&color=4f7cff"></a>
   <img alt="macOS 14+" src="https://img.shields.io/badge/macOS-14%2B-lightgrey?style=flat-square">
-  <img alt="Swift 6" src="https://img.shields.io/badge/Swift-6-F05138?style=flat-square">
+  <img alt="Windows 10 and 11 x64" src="https://img.shields.io/badge/Windows-10%20%2F%2011%20x64-0078d4?style=flat-square">
   <img alt="Zero dependencies" src="https://img.shields.io/badge/dependencies-none-2ea44f?style=flat-square">
 </p>
 
 <p align="center">
-  <b>A free, open-source menu bar app for managing your displays.</b><br>
-  Hardware brightness, HiDPI, resolutions, color profiles, presets, and keyboard shortcuts.
-</p>
-
-<p align="center">
-  <a href="https://github.com/teezyyoxo/FreeDisplay/releases/latest"><b>Download</b></a> ·
-  <a href="#features">Features</a> ·
-  <a href="#installation">Install</a> ·
-  <a href="https://github.com/teezyyoxo/FreeDisplay/issues">Report an issue</a>
+  <b>Adjust your external monitor from the keyboard, Mac menu bar or Windows system tray.</b><br>
+  Free, open source and offline. No account or third-party runtime packages.
 </p>
 
 > **Credit:** FreeDisplay was created by [**huberdf**](https://github.com/huberdf). This repository is a fork maintained by [teezyyoxo](https://github.com/teezyyoxo). It adds a redesigned Liquid Glass interface, configurable brightness shortcuts, a Settings window, and a number of fixes. The original app, its architecture, and its DDC and HiDPI groundwork are huberdf's work. See the [original repository](https://github.com/huberdf/FreeDisplay).
@@ -27,9 +29,28 @@
 
 ## Why FreeDisplay?
 
-[BetterDisplay](https://github.com/waydabber/BetterDisplay) is a great app, but its best features sit behind a paid Pro license. FreeDisplay implements the essentials as a free menu bar app with no third-party dependencies and no account.
+Point at a monitor and use the brightness keys to change its actual backlight. Each display gets a slider, and an on-screen indicator shows which one changed. The macOS app also manages resolutions, HiDPI, color profiles and presets. The Windows preview focuses on external monitor brightness.
 
 ## Screenshots
+
+### Windows preview
+
+<table>
+  <tr>
+    <td align="center" valign="top" width="50%">
+      <img src="docs/images/windows-panel.png" alt="Windows tray panel showing the G32QC A brightness slider and keyboard options" width="360"><br>
+      <sub><b>Tray panel</b> · Adjust brightness and choose which keys to use.</sub><br><br>
+      <img src="docs/images/windows-hud.png" alt="Brightness indicator showing the G32QC A at 48 percent" width="284"><br>
+      <sub><b>On-screen indicator</b> · See the level without leaving your app.</sub>
+    </td>
+    <td align="center" valign="top" width="50%">
+      <img src="docs/images/windows-settings.png" alt="Windows settings with the last shortcut, display target, step size and sign-in switch" width="360"><br>
+      <sub><b>Settings</b> · Check the last shortcut and change the step size or target.</sub>
+    </td>
+  </tr>
+</table>
+
+### macOS
 
 The two menu screenshots show the v1.0.1 interface. The brightness features below describe v1.1.2.
 
@@ -46,7 +67,7 @@ The two menu screenshots show the v1.0.1 interface. The brightness features belo
   </tr>
 </table>
 
-### Settings
+### macOS settings
 
 <table>
   <tr>
@@ -69,7 +90,14 @@ The two menu screenshots show the v1.0.1 interface. The brightness features belo
 
 ## Features
 
-### Brightness
+### Windows brightness
+
+- **F1** or **Ctrl+Alt+↓** dims the monitor under the pointer. **F2** or **Ctrl+Alt+↑** brightens it. Hold **Shift** for one percentage point. Plain arrows are always free.
+- Switch off **Function keys** to keep Help and Rename. Turn **Dedicated brightness keys** on for keyboards that send display brightness media commands.
+- Change the target to primary, secondary or all controllable displays. Choose the step, toggle the on-screen indicator or start at sign-in.
+- The Windows preview uses the monitor’s hardware range, with DDC/CI readback and refresh on display changes and resume. See the [Windows guide](Windows/README.md) for MX Keys setup and limitations.
+
+### macOS brightness
 
 - **Hardware brightness and contrast (DDC/CI)** for external displays, over IOKit I2C on Intel and IOAVService on Apple Silicon.
 - **Software dimming** extends the external display's range below 20% and provides a fallback when FreeDisplay cannot reliably access hardware brightness.
@@ -78,20 +106,20 @@ The two menu screenshots show the v1.0.1 interface. The brightness features belo
 - **Custom shortcuts** for the primary display, the secondary display, both displays, and "match secondary to primary".
 - **Auto brightness** that follows the built-in display's brightness.
 
-### Resolution and HiDPI
+### macOS resolution and HiDPI
 
 - Browse and switch every display mode, each tagged **Native** or **HiDPI**.
 - **HiDPI** through display override plists, plus virtual HiDPI displays.
 - **Display arrangement.** Drag displays into position.
 - **Virtual (dummy) displays** for headless setups.
 
-### Color and image
+### macOS color and image
 
 - **ICC color profiles** per display, through ColorSync.
 - **Image adjustments.** Contrast, gamma, gain, color temperature, quantization, and per-channel RGB.
 - **Notch management.** Hide the MacBook notch with a black overlay.
 
-### Everything else
+### More on macOS
 
 - **Presets.** Save and restore a full display setup with one click.
 - **Liquid Glass interface** on macOS 26 and later, with a blur material fallback on macOS 14 and 15. Choose System, Light, or Dark.
@@ -106,7 +134,20 @@ The two menu screenshots show the v1.0.1 interface. The brightness features belo
 
 ## Installation
 
-### Download
+### Windows
+
+Extract the [portable ZIP](https://github.com/teezyyoxo/FreeDisplay/releases/download/windows-v0.1.0-preview.1/FreeDisplay-Windows-0.1.0-preview.1-x64.zip) to a permanent folder and open **FreeDisplay.exe**. The preview is unsigned. Click the tray icon to reopen the panel. See the [Windows guide](Windows/README.md) for keyboard setup and troubleshooting.
+
+To build from source, check out the [Windows preview tag](https://github.com/teezyyoxo/FreeDisplay/tree/windows-v0.1.0-preview.1) and run the following in PowerShell from the checkout root. This uses the .NET Framework tools included with Windows, tests against simulated monitors and runs a read-only probe.
+
+```powershell
+.\build.ps1 -Test -Probe
+.\apps\Windows\FreeDisplay.exe
+```
+
+Find the portable ZIP and SHA-256 checksum under `build\windows`. Quit FreeDisplay before rebuilding. On a single compatible monitor, the separate `.\build\windows\Tests.exe --verify-hardware` test temporarily lowers brightness by one point twice, checks both shortcut pairs through Windows messages and attempts to restore the starting level.
+
+### macOS download
 
 1. Download **FreeDisplay-1.1.2.zip** from the [v1.1.2 release](https://github.com/teezyyoxo/FreeDisplay/releases/tag/v1.1.2). See [Releases](https://github.com/teezyyoxo/FreeDisplay/releases/latest) for newer versions.
 2. Unzip it and move **FreeDisplay.app** to **Applications**.
@@ -116,7 +157,7 @@ The two menu screenshots show the v1.0.1 interface. The brightness features belo
 
 macOS may ask you to grant the permissions below again after an update.
 
-### Build from source
+### Build macOS from source
 
 Generate `FreeDisplay.xcodeproj` from `project.yml` before opening the project in Xcode or running `xcodebuild` directly.
 
@@ -139,7 +180,7 @@ With XcodeGen installed, `./build.sh` generates the project and builds a DMG, ex
 
 ---
 
-## Permissions
+## macOS permissions
 
 | Permission | Why |
 |------------|-----|
@@ -152,7 +193,7 @@ FreeDisplay needs no internet connection. The only network request is the option
 
 ---
 
-## How it works
+## How the macOS app works
 
 - **External monitors:** DDC/CI over I2C (Intel) or IOAVService (Apple Silicon) controls hardware brightness, contrast, and more.
 - **Built-in display:** FreeDisplay uses the system brightness controls, with an IOKit fallback.
@@ -162,6 +203,10 @@ FreeDisplay needs no internet connection. The only network request is the option
 
 ## Tech stack
 
+**Windows** uses C# and WPF, a Windows Forms notification icon, Windows hotkeys and HID Consumer Control input, and DXVA2 monitor APIs. The build uses the macOS app icon set.
+
+**macOS** uses the following frameworks.
+
 - **Swift 6** and **SwiftUI** (`MenuBarExtra`), with AppKit where needed
 - **IOKit** for DDC/CI
 - **CoreGraphics** for enumeration, resolution, and arrangement
@@ -170,6 +215,8 @@ FreeDisplay needs no internet connection. The only network request is the option
 - No third-party dependencies
 
 ## Project structure
+
+The Windows app lives in `Windows/` alongside its own `build.ps1` at the root. The macOS app remains in the XcodeGen source tree below.
 
 ```
 FreeDisplay/
@@ -182,6 +229,8 @@ FreeDisplay/
 ## Contributing
 
 Issues and pull requests are welcome.
+
+For Windows changes, run `.\build.ps1 -Test`. For macOS changes, follow the steps below.
 
 - Edit `project.yml` and run `xcodegen generate` to apply changes to the local Xcode project.
 - Swift 6 with `SWIFT_STRICT_CONCURRENCY: minimal`.
