@@ -27,7 +27,7 @@ namespace FreeDisplay
             label.Visibility = string.IsNullOrEmpty(text) ? Visibility.Collapsed : Visibility.Visible;
         }
 
-        internal static Border Card(Display display, Action<Display> failed)
+        internal static Border Card(Display display)
         {
             var card = Load<Border>("DisplayCard");
             var level = (Slider)card.FindName("Level");
@@ -42,7 +42,7 @@ namespace FreeDisplay
             if (!display.Available)
             {
                 ((DockPanel)card.FindName("Controls")).Visibility = Visibility.Collapsed;
-                Text(error, "No brightness response. Enable DDC/CI on the monitor, then refresh.");
+                Text(error, "No brightness response. Retrying automatically. Check DDC/CI if this persists.");
                 return card;
             }
             AutomationProperties.SetName(level, display.Name + " brightness");
@@ -56,7 +56,15 @@ namespace FreeDisplay
                 syncing = false;
             };
             update();
-            display.Changed += d => { update(); if (d.Error != null) failed(d); };
+            display.Changed += d =>
+            {
+                update();
+                if (!d.Available)
+                {
+                    ((DockPanel)card.FindName("Controls")).Visibility = Visibility.Collapsed;
+                    percent.Visibility = Visibility.Collapsed;
+                }
+            };
             level.ValueChanged += (sender, args) => { if (!syncing) display.Set(args.NewValue); };
             return card;
         }

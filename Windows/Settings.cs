@@ -14,6 +14,7 @@ namespace FreeDisplay
         public bool ArrowKeys = true;
         public Arrows ArrowMode;
         public bool MediaKeys = true;
+        public bool VendorKeys = true;
         public bool ScrollTray = true;
         public bool ShowHud = true;
         public double Step = Brightness.DefaultStep;

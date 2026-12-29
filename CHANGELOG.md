@@ -4,6 +4,12 @@ All notable changes to FreeDisplay are documented here.
 
 ---
 
+## Windows 0.2.0 preview 2
+
+- Use Logitech MX Keys sun buttons without holding Fn or changing Fn Lock. Check the last shortcut in Settings. Apple Magic Keyboard support is experimental.
+- Reconnect automatically after display sleep, power-off or a switch to another input. Retry missing monitors in the background and resume shortcuts when a monitor responds.
+- Read the monitor’s current brightness when it returns. Discard stale handles and missed adjustments so the app preserves changes made from another computer.
+
 ## Windows 0.2.0 preview 1
 
 - Scroll up over FreeDisplay’s tray icon to brighten or down to dim. The wheel uses the same target and step size as the keyboard. Hold Shift for 1% steps.

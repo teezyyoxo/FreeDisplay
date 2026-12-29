@@ -125,6 +125,11 @@
                             <TextBlock VerticalAlignment="Center" ToolTip="Respond to dedicated screen brightness keys">Dedicated brightness keys</TextBlock>
                             <CheckBox x:Name="Media" DockPanel.Dock="Right" AutomationProperties.Name="Use dedicated display brightness keys"/>
                         </DockPanel>
+                        <Border Height="1" Background="#17FFFFFF"/>
+                        <DockPanel Style="{StaticResource Row}" ToolTip="Listen for supported Logitech and Apple display brightness buttons. Fn Lock stays unchanged.">
+                            <TextBlock VerticalAlignment="Center">Logitech &amp; Apple sun keys</TextBlock>
+                            <CheckBox x:Name="Vendor" DockPanel.Dock="Right" AutomationProperties.Name="Use Logitech and Apple display brightness buttons"/>
+                        </DockPanel>
                     </StackPanel>
                 </Border>
                 <TextBlock x:Name="Warnings" TextWrapping="Wrap" Visibility="Collapsed" Foreground="#FFBF80" Margin="5,9,5,0"/>

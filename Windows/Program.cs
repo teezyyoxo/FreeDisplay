@@ -9,8 +9,8 @@ using Forms = System.Windows.Forms;
 [assembly: AssemblyProduct("FreeDisplay for Windows")]
 [assembly: AssemblyDescription("Hardware brightness controls for external monitors")]
 [assembly: AssemblyVersion("0.2.0.0")]
-[assembly: AssemblyFileVersion("0.2.0.1")]
-[assembly: AssemblyInformationalVersion("0.2.0-preview.1")]
+[assembly: AssemblyFileVersion("0.2.0.2")]
+[assembly: AssemblyInformationalVersion("0.2.0-preview.2")]
 
 namespace FreeDisplay
 {
@@ -62,7 +62,7 @@ namespace FreeDisplay
                         panel.Dispose();
                     };
                     tray.Visible = true;
-                    panel.Refresh(false);
+                    panel.Start();
                     if (!background) panel.Open();
                 };
                 app.Run();

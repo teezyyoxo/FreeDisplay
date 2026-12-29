@@ -12,7 +12,8 @@ namespace FreeDisplay
         readonly Action<int, bool, string> change;
         readonly Dictionary<int, int> directions = new Dictionary<int, int>();
         readonly List<string> errors = new List<string>();
-        bool media;
+        readonly SunKeys sun = new SunKeys();
+        bool media, logitech, apple;
         int nextId;
 
         internal BrightnessKeys(HwndSource source, Action<int, bool, string> change)
@@ -36,6 +37,13 @@ namespace FreeDisplay
             {
                 media = ConsumerKeys.Register(source.Handle);
                 if (!media) errors.Add("Media keys unavailable.");
+            }
+            if (settings.VendorKeys)
+            {
+                logitech = ConsumerKeys.Register(source.Handle, SunKeys.LogitechPage, 2);
+                apple = ConsumerKeys.RegisterApple(source.Handle);
+                if (!logitech) errors.Add("Logitech brightness controls unavailable.");
+                if (!apple) errors.Add("Apple brightness controls unavailable.");
             }
             return string.Join(" ", errors);
         }
@@ -69,12 +77,21 @@ namespace FreeDisplay
                 int key = (int)((lParam.ToInt64() >> 16) & 0xffff);
                 string name = KeyInterop.KeyFromVirtualKey(key).ToString();
                 if ((lParam.ToInt64() & 3) == 3) name = "Ctrl + Alt + " + name;
-                change(direction, (lParam.ToInt64() & 4) != 0, name);
+                if (sun.Accept(direction, BrightnessSource.Shortcut, Environment.TickCount))
+                    change(direction, (lParam.ToInt64() & 4) != 0, name);
             }
-            else if (message == 0xff && media) // WM_INPUT
-                ConsumerKeys.Process(lParam, d => change(d, (Keyboard.Modifiers & ModifierKeys.Shift) != 0,
-                    d > 0 ? "Brightness up (media)" : "Brightness down (media)"));
+            else if (message == 0xff && (media || logitech || apple)) // WM_INPUT
+                ConsumerKeys.Process(lParam, sun, media, logitech, apple, MediaPress);
             return IntPtr.Zero;
+        }
+
+        void MediaPress(int direction, BrightnessSource origin)
+        {
+            if (!sun.Accept(direction, origin, Environment.TickCount)) return;
+            string name = origin == BrightnessSource.Media
+                ? (direction > 0 ? "Brightness up (media)" : "Brightness down (media)")
+                : origin + (direction > 0 ? " sun up" : " sun down");
+            change(direction, (Keyboard.Modifiers & ModifierKeys.Shift) != 0, name);
         }
 
         internal void Clear()
@@ -82,7 +99,10 @@ namespace FreeDisplay
             foreach (int id in directions.Keys) UnregisterHotKey(source.Handle, id);
             directions.Clear();
             if (media) ConsumerKeys.Register(IntPtr.Zero);
-            media = false;
+            if (logitech) ConsumerKeys.Register(IntPtr.Zero, SunKeys.LogitechPage, 2);
+            if (apple) ConsumerKeys.RegisterApple(IntPtr.Zero);
+            media = logitech = apple = false;
+            sun.Clear();
         }
 
         public void Dispose()

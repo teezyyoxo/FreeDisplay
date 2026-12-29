@@ -60,8 +60,9 @@ namespace FreeDisplay
         internal Task Pending { get; private set; }
         internal event Action<Display> Changed = delegate { };
 
-        internal bool Available { get { return Backlight != null; } }
+        internal bool Available { get { return Backlight != null && !disposed; } }
         bool Writing { get { return Pending != null && !Pending.IsCompleted; } }
+        internal bool Busy { get { return Writing || (sampling != null && !sampling.IsCompleted); } }
 
         internal static IEnumerable<Display> Select(IEnumerable<Display> displays, Target target, Point pointer)
         {
@@ -72,8 +73,7 @@ namespace FreeDisplay
                 (target == Target.Secondary && !d.Primary)));
         }
 
-        // A shared monitor may have changed on another input. Read on demand
-        // after idle, avoiding continuous polling and stale jumps on first press.
+        // Share an in-flight read between the idle check and the next shortcut.
         internal Task<bool> SyncAsync(bool force = false)
         {
             if (disposed || !Available) return Task.FromResult(false);
@@ -96,19 +96,18 @@ namespace FreeDisplay
                     if (!disposed && request == revision) ok = await Task.Run(() => Backlight.Read(out value));
                 }
                 if (disposed || request != revision) return false;
-                Error = ok ? null : "Can’t read brightness. Wake the monitor and refresh.";
-                if (ok)
-                {
-                    if (value != Confirmed) Level = Brightness.FromRaw(value, Minimum, Maximum);
-                    Confirmed = value;
-                    lastSample = DateTime.UtcNow;
-                }
-                Changed(this);
-                return ok;
+                if (!ok) { Disconnect(); return false; }
+                bool changed = value != Confirmed || Error != null;
+                Error = null;
+                if (value != Confirmed) Level = Brightness.FromRaw(value, Minimum, Maximum);
+                Confirmed = value;
+                lastSample = DateTime.UtcNow;
+                if (changed) Changed(this);
+                return true;
             }
             finally
             {
-                if (disposed && !Writing) Backlight.Dispose();
+                if (disposed && !Writing && Backlight != null) Backlight.Dispose();
             }
         }
 
@@ -146,7 +145,7 @@ namespace FreeDisplay
                         if (disposed || request != revision) break;
                         read = await Task.Run(() => Backlight.Read(out value));
                         if (read && value == raw) break;
-                        if (i == 1 && !disposed && request == revision)
+                        if (read && i == 1 && !disposed && request == revision)
                         {
                             await Task.Delay(140);
                             if (disposed || request != revision) break;
@@ -155,12 +154,12 @@ namespace FreeDisplay
                     }
                     if (disposed) return;
                     if (request != revision) continue;
-                    if (read) Confirmed = value;
-                    lastSample = read ? DateTime.UtcNow : DateTime.MinValue;
-                    if (!read || value != raw)
+                    if (!read) { Disconnect(); return; }
+                    Confirmed = value;
+                    lastSample = DateTime.UtcNow;
+                    if (value != raw)
                     {
-                        Error = !read ? "Couldn’t verify brightness. Refresh displays." :
-                            "Monitor reported " + Brightness.Percent(Brightness.FromRaw(value, Minimum, Maximum)) +
+                        Error = "Monitor reported " + Brightness.Percent(Brightness.FromRaw(value, Minimum, Maximum)) +
                             ". Check DDC/CI and HDR settings.";
                         Level = Brightness.FromRaw(Confirmed, Minimum, Maximum);
                         Changed(this);
@@ -171,15 +170,25 @@ namespace FreeDisplay
             }
             finally
             {
-                if (disposed) Backlight.Dispose();
+                if (disposed && Backlight != null) Backlight.Dispose();
             }
+        }
+
+        // All attempts on this handle have finished. A returning display gets
+        // a fresh handle and its own current level, never a queued adjustment.
+        void Disconnect()
+        {
+            Backlight.Dispose();
+            Backlight = null;
+            Error = "Monitor unavailable. Reconnecting…";
+            Changed(this);
         }
 
         public void Dispose()
         {
             if (disposed) return;
             disposed = true;
-            if (Backlight != null && !Writing && (sampling == null || sampling.IsCompleted)) Backlight.Dispose();
+            if (Backlight != null && !Busy) Backlight.Dispose();
         }
     }
 }

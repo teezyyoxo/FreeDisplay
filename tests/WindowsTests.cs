@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
 using System.Linq;
@@ -24,16 +25,16 @@ namespace FreeDisplay
         sealed class Fake : IBacklight
         {
             public uint Value = 48;
-            public bool Reject, Disposed;
+            public bool Reject, Disposed, Offline;
             public int Writes;
             public bool Write(uint value)
             {
                 Thread.Sleep(15);
                 Writes++;
-                if (!Reject) Value = value;
-                return !Reject;
+                if (!Reject && !Offline) Value = value;
+                return !Reject && !Offline;
             }
-            public bool Read(out uint value) { value = Value; return true; }
+            public bool Read(out uint value) { value = Value; return !Offline; }
             public void Dispose() { Disposed = true; }
         }
 
@@ -81,6 +82,7 @@ namespace FreeDisplay
             Check(defaults.FunctionKeys && defaults.ArrowKeys && defaults.MediaKeys &&
                 defaults.ArrowMode == Arrows.Vertical && defaults.Destination == Target.Pointer, "shortcut defaults");
             CheckWheelInput();
+            CheckSunKeys();
             using (var main = Make(true))
             using (var other = Make(false))
             {
@@ -118,12 +120,13 @@ namespace FreeDisplay
 
             using (var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream("FreeDisplay.ico"))
             using (var icon = new Icon(stream, 64, 64))
-            using (var panel = new Panel(new Settings { FunctionKeys=false, ArrowKeys=false, MediaKeys=false,
+            using (var panel = new Panel(new Settings { FunctionKeys=false, ArrowKeys=false, MediaKeys=false, VendorKeys=false,
                 ShowHud=false, Destination=Target.All }, icon))
             {
                 var display = Make(true);
                 panel.Present(new[] { display });
                 CheckTray(panel, icon);
+                CheckVendorRegistration(panel);
                 var root = (FrameworkElement)panel.Window.Content;
                 var options = (Button)panel.Window.FindName("Options");
                 ((StackPanel)panel.Window.FindName("Preferences")).Visibility = Visibility.Visible;
@@ -143,6 +146,244 @@ namespace FreeDisplay
                 var hud = new Hud();
                 Check(!hud.Window.ShowActivated && !hud.Window.IsHitTestVisible, "non-activating HUD");
                 await CheckScrollTargets(icon);
+                await CheckReconnect(icon);
+                await CheckPowerChanges(icon);
+                await CheckOverlappingScans(icon);
+                await CheckScanDuringAdjustment(icon);
+            }
+        }
+
+        static void CheckSunKeys()
+        {
+            var keys = new SunKeys();
+            var receiver = (IntPtr)42;
+            var packet = new byte[20];
+            packet[0] = 0x11;
+            packet[1] = 1;
+            packet[2] = 9;
+            packet[5] = 0xc7;
+            Func<int, int> read = t => keys.LogitechDirection(receiver, 0x046d, 0xff00, 2, packet, 0, 20, t);
+            Check(read(1) == -1 && read(2) == 0, "one step for the Logitech sun-down press");
+            packet[5] = 0;
+            Check(read(4) == 0, "Logitech release never changes brightness");
+            packet[5] = 0xc7;
+            Check(read(6) == -1, "quick second tap after release");
+            packet[5] = 0xc8;
+            Check(read(7) == 1, "Logitech sun up");
+            packet[1] = 0xff;
+            Check(read(8) == 1, "direct Logitech device uses a separate slot");
+            packet[5] = 0x59;
+            Check(read(9) == 0, "ignore unrelated Logitech controls");
+            packet[5] = 0xc7;
+            packet[3] = 0x12;
+            Check(read(10) == 0, "ignore HID++ replies");
+            packet[3] = 0;
+            packet[9] = 0x01;
+            Check(read(11) == 0, "reject unrelated payloads containing a brightness ID");
+            packet[9] = 0;
+            Check(keys.LogitechDirection(receiver, 0x05ac, 0xff00, 2, packet, 0, 20, 12) == 0 &&
+                keys.LogitechDirection(receiver, 0x046d, 0x0c, 1, packet, 0, 20, 12) == 0 &&
+                keys.LogitechDirection(receiver, 0x046d, 0xff00, 2, packet, 1, 20, 12) == 0,
+                "require Logitech vendor, collection and a complete report");
+            Check(SunKeys.AppleDirection(0x05ac, 0xff01, 0x20) == 1 &&
+                SunKeys.AppleDirection(0x05ac, 0xff01, 0x21) == -1 &&
+                SunKeys.AppleDirection(0x05ac, 0xff, 4) == 1 &&
+                SunKeys.AppleDirection(0x05ac, 0xff, 5) == -1, "Apple display brightness usages");
+            Check(SunKeys.AppleDirection(0x05ac, 0xff, 8) == 0 && SunKeys.AppleDirection(0x05ac, 0xff, 9) == 0 &&
+                SunKeys.AppleDirection(0x05ac, 0xff01, 3) == 0 && SunKeys.AppleDirection(0x046d, 0xff, 5) == 0,
+                "ignore Apple keyboard lighting, Fn and other vendors");
+            Check(keys.Accept(1, BrightnessSource.Logitech, 12) && !keys.Accept(1, BrightnessSource.Shortcut, 25) &&
+                keys.Accept(1, BrightnessSource.Logitech, 37) && keys.Accept(-1, BrightnessSource.Shortcut, 38),
+                "deduplicate an Options+ mapping and preserve intentional repeats and reversals");
+            Check(keys.Accept(1, BrightnessSource.Media, 100) && !keys.Accept(1, BrightnessSource.Apple, 113) &&
+                keys.Accept(1, BrightnessSource.Apple, 270), "deduplicate media reports in either order");
+            keys.Clear();
+            Check(keys.Accept(1, BrightnessSource.Media, 275), "disabling the feature clears duplicate suppression");
+        }
+
+        [DllImport("user32.dll")]
+        static extern uint GetRegisteredRawInputDevices(IntPtr devices, ref uint count, int size);
+
+        static uint RegistrationCount()
+        {
+            uint count = 0;
+            if (GetRegisteredRawInputDevices(IntPtr.Zero, ref count, 16) != 0) throw new Exception("Raw input enumeration");
+            return count;
+        }
+
+        static void CheckVendorRegistration(Panel panel)
+        {
+            var hwnd = new System.Windows.Interop.WindowInteropHelper(panel.Window).Handle;
+            uint initial = RegistrationCount();
+            Check(ConsumerKeys.Register(hwnd) && ConsumerKeys.Register(hwnd, SunKeys.LogitechPage, 2) &&
+                ConsumerKeys.RegisterApple(hwnd) && RegistrationCount() == initial + 4,
+                "media and vendor registrations coexist");
+            Check(ConsumerKeys.Register(IntPtr.Zero) && ConsumerKeys.Register(IntPtr.Zero, SunKeys.LogitechPage, 2) &&
+                ConsumerKeys.RegisterApple(IntPtr.Zero) && RegistrationCount() == initial,
+                "release all vendor collections on disable");
+        }
+
+        static Settings SilentSettings()
+        {
+            return new Settings { FunctionKeys=false, ArrowKeys=false, MediaKeys=false, VendorKeys=false, ShowHud=false, Step=5 };
+        }
+
+        static async Task WaitFor(Func<bool> condition, string message)
+        {
+            var elapsed = System.Diagnostics.Stopwatch.StartNew();
+            while (!condition() && elapsed.ElapsedMilliseconds < 8000) await Task.Delay(25);
+            Check(condition(), message);
+        }
+
+        static Slider SliderAt(Panel panel, int index)
+        {
+            var cards = (StackPanel)panel.Window.FindName("Cards");
+            if (cards.Children.Count <= index) return null;
+            var card = (Border)cards.Children[index];
+            if (((DockPanel)card.FindName("Controls")).Visibility == Visibility.Collapsed) return null;
+            return (Slider)card.FindName("Level");
+        }
+
+        static async Task CheckReconnect(Icon icon)
+        {
+            int scans = 0;
+            var first = Make(true);
+            var returned = Make(true);
+            var backlight = (Fake)returned.Backlight;
+            returned.Level = returned.Confirmed = backlight.Value = 77;
+            var settings = SilentSettings();
+            settings.Destination = Target.Primary;
+            using (var panel = new Panel(settings, icon, delegate {
+                // No topology event when DDC becomes available again.
+                int n = Interlocked.Increment(ref scans);
+                if (n == 1) return new List<Display>();
+                if (n == 2) return new List<Display> { new Display { Name="G32QC A", Device="1" } };
+                return new List<Display> { n == 3 ? first : returned };
+            }))
+            {
+                panel.Refresh(false);
+                await WaitFor(() => SliderAt(panel, 0) != null, "automatic retry after multiple offline scans");
+                var old = (Fake)first.Backlight;
+                Check(scans == 3 && old.Writes == 0, "read-only discovery after starting with the monitor off");
+                old.Offline = true;
+                Check(!await first.SyncAsync(true) && old.Disposed && !first.Available && SliderAt(panel, 0) == null,
+                    "silent input switch retires failed handle and hides stale controls");
+                panel.ScrollBrightness(1, false, Point.Empty);
+                await WaitFor(() => SliderAt(panel, 0) != null, "reconnect after losing DDC without opening the panel");
+                Check(SliderAt(panel, 0).Value == 77 && backlight.Writes == 0 && old.Writes == 0,
+                    "keep brightness changed on another input and drop offline scrolls");
+                panel.Adjust(-1, false, "F1");
+                await WaitFor(() => returned.Pending != null, "first key after idle reads before adjusting");
+                await returned.Pending;
+                panel.ScrollBrightness(1, true, Point.Empty);
+                await returned.Pending;
+                Check(returned.Confirmed == 73 && scans == 4, "keys and wheel use the newly acquired handle");
+                backlight.Offline = true;
+                returned.Set(32);
+                await returned.Pending;
+                Check(!returned.Available && backlight.Disposed && backlight.Writes == 3,
+                    "lost readback retires handle without repeating an unverified write");
+            }
+        }
+
+        static async Task CheckPowerChanges(Icon icon)
+        {
+            int scans = 0;
+            var first = Make(true);
+            var old = (Fake)first.Backlight;
+            using (var panel = new Panel(SilentSettings(), icon, delegate {
+                Interlocked.Increment(ref scans);
+                return new List<Display> { Make(true) };
+            }))
+            {
+                panel.Present(new[] { first });
+                IntPtr data = Marshal.AllocHGlobal(24);
+                try
+                {
+                    Marshal.StructureToPtr(new Guid("2B84C20E-AD23-4DDF-93DB-05FFBD7EFCA5"), data, false);
+                    Marshal.WriteInt32(data, 16, 0);
+                    Check(DisplayPower.IsOff(data) == null, "ignore truncated power notifications");
+                    Marshal.WriteInt32(data, 16, 4);
+                    Marshal.WriteInt32(data, 20, 0);
+                    var hwnd = new System.Windows.Interop.WindowInteropHelper(panel.Window).Handle;
+                    SendMessage(hwnd, 0x218, (IntPtr)0x8013, data);
+                    panel.CheckDisplays();
+                    Check(old.Disposed && scans == 0 && SliderAt(panel, 0) == null,
+                        "session display sleep pauses checks and releases monitors");
+                    Marshal.WriteInt32(data, 20, 1);
+                    SendMessage(hwnd, 0x218, (IntPtr)0x8013, data);
+                    await WaitFor(() => SliderAt(panel, 0) != null, "session display wake reconnects with no manual refresh");
+                    Check(scans == 1, "wake triggers a single settled scan");
+                }
+                finally { Marshal.FreeHGlobal(data); }
+            }
+        }
+
+        static async Task CheckOverlappingScans(Icon icon)
+        {
+            int scans = 0;
+            var stale = Make(true);
+            var discarded = (Fake)stale.Backlight;
+            using (var resume = new ManualResetEventSlim(false))
+            using (var panel = new Panel(SilentSettings(), icon, delegate {
+                if (Interlocked.Increment(ref scans) == 1)
+                {
+                    resume.Wait(5000);
+                    return new List<Display> { stale };
+                }
+                return new List<Display> { Make(true), Make(false) };
+            }))
+            {
+                panel.Refresh(false);
+                await WaitFor(() => Volatile.Read(ref scans) == 1, "discovery runs in the background");
+                panel.Refresh(false);
+                panel.Refresh(false);
+                await Task.Delay(80);
+                Check(scans == 1, "repeated refresh requests do not overlap scans");
+                resume.Set();
+                await WaitFor(() => SliderAt(panel, 1) != null, "latest display layout wins");
+                Check(scans == 2 && discarded.Disposed, "discard superseded handles and coalesce repeated requests");
+            }
+
+            var working = Make(true);
+            var restored = Make(false);
+            using (var panel = new Panel(SilentSettings(), icon, () => new List<Display> { Make(true), restored }))
+            {
+                panel.Present(new[] { working, new Display { Device="2" } });
+                panel.CheckDisplays();
+                await WaitFor(() => SliderAt(panel, 1) != null, "one monitor recovers while another is online");
+                panel.ScrollBrightness(1, false, new Point(-10, 0));
+                await restored.Pending;
+                Check(restored.Confirmed == 53, "recovered secondary display accepts targeted scrolling");
+            }
+        }
+
+        static async Task CheckScanDuringAdjustment(Icon icon)
+        {
+            var main = Make(true);
+            var previous = Make(true);
+            var stale = (Fake)previous.Backlight;
+            var current = Make(true);
+            current.Level = current.Confirmed = ((Fake)current.Backlight).Value = 61;
+            int scans = 0;
+            using (var finish = new ManualResetEventSlim(false))
+            using (var panel = new Panel(SilentSettings(), icon, delegate {
+                int n = Interlocked.Increment(ref scans);
+                finish.Wait(5000);
+                return new List<Display> { n == 1 ? previous : current, Make(false) };
+            }))
+            {
+                panel.Present(new[] { main, new Display { Device="2" } });
+                panel.CheckDisplays();
+                await WaitFor(() => Volatile.Read(ref scans) == 1, "secondary recovery started");
+                SliderAt(panel, 0).Value = 61;
+                await main.Pending;
+                finish.Set();
+                await WaitFor(() => stale.Disposed, "discard scan made stale by a completed slider adjustment");
+                Check(main.Available && SliderAt(panel, 0).Value == 61, "active monitor keeps the new brightness");
+                await WaitFor(() => SliderAt(panel, 1) != null, "recovery continues after slider activity");
+                Check(scans == 2 && SliderAt(panel, 0).Value == 61 && ((Fake)current.Backlight).Writes == 0,
+                    "reconnection does not write a cached level to a working monitor");
             }
         }
 
@@ -192,7 +433,7 @@ namespace FreeDisplay
 
         static async Task CheckScrollTargets(Icon icon)
         {
-            var settings = new Settings { FunctionKeys=false, ArrowKeys=false, MediaKeys=false, ShowHud=false, Step=5 };
+            var settings = SilentSettings();
             using (var panel = new Panel(settings, icon))
             using (var menu = new TrayMenu(panel, icon))
             using (var tray = new Forms.NotifyIcon { ContextMenuStrip = menu })

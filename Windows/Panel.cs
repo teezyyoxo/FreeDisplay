@@ -23,22 +23,25 @@ namespace FreeDisplay
         internal event Action ScrollTrayChanged = delegate { };
         readonly Settings settings;
         internal readonly Window Window = Views.Load<Window>("Panel");
-        readonly DispatcherTimer settle = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1.5) };
+        readonly DispatcherTimer check = new DispatcherTimer();
+        readonly Func<List<Display>> scan;
         readonly BrightnessKeys keys;
         readonly List<Display> displays = new List<Display>();
         readonly Dictionary<string, Hud> indicators = new Dictionary<string, Hud>();
         readonly HwndSource source;
         readonly StackPanel cards;
         System.Drawing.Rectangle area;
-        int generation;
-        bool closed;
+        IntPtr powerRegistration;
+        int generation, changes, misses;
+        bool closed, sleeping, checking, queued;
         string shortcutWarning, settingsWarning, wheelWarning;
 
         T Find<T>(string name) { return (T)Window.FindName(name); }
 
-        internal Panel(Settings settings, System.Drawing.Icon icon)
+        internal Panel(Settings settings, System.Drawing.Icon icon, Func<List<Display>> scan = null)
         {
             this.settings = settings;
+            this.scan = scan ?? MonitorService.Scan;
             cards = Find<StackPanel>("Cards");
             var hwnd = new WindowInteropHelper(Window).EnsureHandle();
             source = HwndSource.FromHwnd(hwnd);
@@ -57,6 +60,7 @@ namespace FreeDisplay
             Toggle("Function", settings.FunctionKeys, b => settings.FunctionKeys = b);
             Toggle("Arrows", settings.ArrowKeys, b => settings.ArrowKeys = b);
             Toggle("Media", settings.MediaKeys, b => settings.MediaKeys = b);
+            Toggle("Vendor", settings.VendorKeys, b => settings.VendorKeys = b);
             Toggle("ScrollTray", settings.ScrollTray, b => { settings.ScrollTray = b; ScrollTrayChanged(); });
             Toggle("Hud", settings.ShowHud, b => settings.ShowHud = b);
             try { Toggle("Startup", Settings.AtLogin, b => Settings.AtLogin = b); }
@@ -73,7 +77,7 @@ namespace FreeDisplay
             var step = Find<Button>("Step");
             step.Click += delegate { Views.Choose(step, Steps, StepIndex, ChooseStep); };
             ShowOptions();
-            settle.Tick += delegate { settle.Stop(); Scan(generation); };
+            check.Tick += delegate { CheckDisplays(); };
             Window.Deactivated += delegate { Window.Hide(); };
             Window.Closing += (s,e) => { if (!closed) { e.Cancel = true; Window.Hide(); } };
             Window.PreviewKeyDown += (s,e) => { if (e.Key == Key.Escape) Window.Hide(); };
@@ -145,7 +149,8 @@ namespace FreeDisplay
 
         void BindKeys()
         {
-            shortcutWarning = displays.Any(d => d.Available) ? keys.Configure(settings) : null;
+            if (displays.Any(d => d.Available)) shortcutWarning = keys.Configure(settings);
+            else { keys.Clear(); shortcutWarning = null; }
             Warnings();
         }
 
@@ -162,7 +167,7 @@ namespace FreeDisplay
 
         internal void Open()
         {
-            if (displays.Count != 0 && !displays.Any(d => d.Available)) Refresh(false);
+            if (!checking && !displays.Any(d => d.Available)) CheckDisplays();
             foreach (var display in displays) RefreshLevel(display);
             area = Forms.Screen.FromPoint(Forms.Cursor.Position).WorkingArea;
             double scale = source.CompositionTarget.TransformToDevice.M22;
@@ -175,57 +180,150 @@ namespace FreeDisplay
 
         static async void RefreshLevel(Display display) { await display.SyncAsync(); }
 
+        internal void Start()
+        {
+            powerRegistration = DisplayPower.Listen(source.Handle);
+            Refresh(false);
+        }
+
         IntPtr Message(IntPtr hwnd, int message, IntPtr wParam, IntPtr lParam, ref bool handled)
         {
             // WM_DISPLAYCHANGE or resume from suspend.
             if (message == 0x007e || (message == 0x0218 && (wParam.ToInt32() == 18 || wParam.ToInt32() == 7)))
                 Refresh(true);
+            else if (message == 0x0218 && wParam.ToInt32() == 0x8013) // PBT_POWERSETTINGCHANGE
+            {
+                bool? off = DisplayPower.IsOff(lParam);
+                if (off.HasValue) DisplayPowerChanged(off.Value);
+            }
             return IntPtr.Zero;
         }
 
-        internal void Refresh(bool delayed)
+        internal void DisplayPowerChanged(bool off)
         {
-            generation++;
-            settle.Stop();
-            keys.Clear();
+            if (sleeping == off) return;
+            sleeping = off;
+            Refresh(true);
+        }
+
+        void ClearDisplays()
+        {
             foreach (var display in displays) display.Dispose();
             displays.Clear();
             cards.Children.Clear();
             foreach (var hud in indicators.Values) { hud.Hide(); hud.Window.Close(); }
             indicators.Clear();
-            Views.Text(Find<TextBlock>("Status"), "Detecting displays…");
-            if (delayed) settle.Start();
-            else Scan(generation);
         }
 
-        async void Scan(int session, bool retry = true)
+        internal void Refresh(bool delayed)
         {
-            List<Display> found;
-            try { found = await Task.Run(() => MonitorService.Scan()); }
-            catch (Win32Exception) { found = new List<Display>(); }
-            if (closed || session != generation)
+            if (closed) return;
+            generation++;
+            misses = 0;
+            check.Stop();
+            queued = false;
+            ClearDisplays();
+            BindKeys();
+            Views.Text(Find<TextBlock>("Status"), sleeping ? "Waiting for the display to wake…" : "Detecting displays…");
+            if (delayed) Schedule(1.5);
+            else CheckDisplays();
+        }
+
+        bool NeedsScan { get { return displays.Count == 0 || displays.Any(d => !d.Available); } }
+
+        void Schedule(double seconds)
+        {
+            check.Stop();
+            if (closed || sleeping) return;
+            check.Interval = TimeSpan.FromSeconds(seconds);
+            check.Start();
+        }
+
+        // Some input switches leave the Windows desktop topology unchanged.
+        // Check working handles cheaply and enumerate again only after a loss.
+        // Never overlap scans, including a wake during an outstanding DDC read.
+        internal async void CheckDisplays()
+        {
+            check.Stop();
+            if (closed || sleeping) return;
+            if (checking) { queued = true; return; }
+            checking = true;
+            int session = generation;
+            try
             {
-                foreach (var display in found) display.Dispose();
-                return;
+                if (!NeedsScan)
+                {
+                    await Task.WhenAll(displays.Select(d => d.SyncAsync()));
+                    return;
+                }
+                if (displays.Any(d => d.Busy)) { Schedule(1.5); return; }
+                int snapshot = changes;
+                List<Display> found;
+                try { found = await Task.Run(scan); }
+                catch (Win32Exception)
+                {
+                    if (displays.Count != 0) return;
+                    found = new List<Display>();
+                }
+                // Never interrupt another monitor's slider or replace a newer
+                // topology with stale results. Unchanged retries stay invisible.
+                if (closed || session != generation || snapshot != changes || displays.Any(d => d.Busy))
+                {
+                    foreach (var display in found) display.Dispose();
+                    if (session == generation) Schedule(1.5);
+                    return;
+                }
+                if (displays.Count != 0 && displays.Count == found.Count && displays.Zip(found, SameDisplay).All(same => same))
+                {
+                    foreach (var display in found) display.Dispose();
+                    return;
+                }
+                ClearDisplays();
+                Present(found);
             }
-            if (retry && !found.Any(d => d.Available))
+            finally
             {
-                // Reacquire handles once if the bus wasn't ready on wake.
-                foreach (var display in found) display.Dispose();
-                await Task.Delay(1500);
-                if (!closed && session == generation) Scan(session, false);
-                return;
+                checking = false;
+                if (queued) { queued = false; Schedule(0.05); }
+                else if (session == generation && !check.IsEnabled)
+                {
+                    if (NeedsScan)
+                    {
+                        Schedule(RetrySeconds[misses]);
+                        misses = Math.Min(RetrySeconds.Length - 1, misses + 1);
+                    }
+                    else { misses = 0; Schedule(15); }
+                }
             }
-            Present(found);
+        }
+
+        static readonly double[] RetrySeconds = { 1.5, 3, 6, 10 };
+
+        static bool SameDisplay(Display a, Display b)
+        {
+            return a.Device == b.Device && a.Name == b.Name && a.Bounds == b.Bounds &&
+                a.Primary == b.Primary && a.Available == b.Available;
+        }
+
+        void DisplayChanged(Display display)
+        {
+            changes++;
+            if (display.Error == null) return;
+            if (display.Available) { ShowHud(display, display.Error); return; }
+            if (!displays.Any(d => d.Available)) BindKeys();
+            misses = 0;
+            Schedule(1.5);
         }
 
         internal void Present(IEnumerable<Display> found)
         {
             displays.AddRange(found);
             foreach (var display in displays.OrderByDescending(d => d.Primary))
-                cards.Children.Add(Views.Card(display, d => ShowHud(d, d.Error)));
-            Views.Text(Find<TextBlock>("Status"), displays.Count == 0 ? "No displays detected. Reconnect and refresh." :
-                displays.Any(d => d.Available) ? null : "Shortcuts are paused until a monitor responds.");
+            {
+                cards.Children.Add(Views.Card(display));
+                display.Changed += DisplayChanged;
+            }
+            Views.Text(Find<TextBlock>("Status"), displays.Count == 0 ? "Waiting for a display. Retrying automatically…" : null);
             BindKeys();
         }
 
@@ -267,7 +365,8 @@ namespace FreeDisplay
         public void Dispose()
         {
             closed = true;
-            settle.Stop();
+            check.Stop();
+            if (powerRegistration != IntPtr.Zero) DisplayPower.UnregisterPowerSettingNotification(powerRegistration);
             source.RemoveHook(Message);
             keys.Dispose();
             foreach (var display in displays) display.Dispose();
