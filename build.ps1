@@ -66,10 +66,18 @@ try {
 
 Push-Location -LiteralPath $PSScriptRoot
 try {
+    # Give each compilation a short, readable ID. Trial builds stay under build/.
+    $alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
+    do {
+        $buildId = -join ([guid]::NewGuid().ToByteArray()[0..7] | ForEach-Object { $alphabet[$_ -band 31] })
+    } until ($buildId -cmatch '[A-Z]' -and $buildId -match '[0-9]')
+    $buildIdFile = Join-Path $output 'BuildId.txt'
+    Set-Content -LiteralPath $buildIdFile -Value $buildId -Encoding Ascii -NoNewline
     $common = @('/nologo', '/warnaserror+', '/optimize+', '/platform:x64', '/codepage:65001',
+        "/resource:$buildIdFile,BuildId.txt",
         '/win32manifest:Windows\FreeDisplay.manifest', "/win32icon:$icon", "/resource:$icon,FreeDisplay.ico",
         "/lib:$framework\WPF", '/r:WindowsBase.dll,PresentationCore.dll,PresentationFramework.dll,System.Xaml.dll',
-        '/r:System.Windows.Forms.dll,System.Drawing.dll')
+        '/r:System.Windows.Forms.dll,System.Drawing.dll,UIAutomationClient.dll,UIAutomationTypes.dll')
     foreach ($view in Get-ChildItem -LiteralPath Windows -Filter '*.xaml') {
         $common += "/resource:$($view.FullName),$($view.Name)"
     }
@@ -94,5 +102,5 @@ try {
     Compress-Archive -LiteralPath $exe,"$PSScriptRoot\Windows\README.md","$PSScriptRoot\Windows\LICENSE.txt" -DestinationPath $zip -Force
     $sha = (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLowerInvariant()
     "$sha  $([IO.Path]::GetFileName($zip))" | Set-Content -Encoding Ascii -LiteralPath "$zip.sha256"
-    Write-Output "App  $exe" "ZIP  $zip" "SHA256  $sha"
+    Write-Output "App  $exe" "Build  $buildId" "ZIP  $zip" "SHA256  $sha"
 } finally { Pop-Location }

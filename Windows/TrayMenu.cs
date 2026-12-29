@@ -8,15 +8,21 @@ namespace FreeDisplay
     // tray and panel use the same settings and brightness targets.
     internal sealed class TrayMenu : ContextMenuStrip
     {
-        readonly Bitmap logo;
+        readonly Panel panel;
+        readonly NotifyIcon tray;
+        Bitmap logo;
+        Icon current;
         readonly Font menuFont = new Font("Segoe UI", 10);
 
-        internal TrayMenu(Panel panel, Icon icon)
+        internal TrayMenu(Panel panel, NotifyIcon tray)
         {
+            this.panel = panel;
+            this.tray = tray;
             Font = menuFont;
             if (!SystemInformation.HighContrast) Renderer = new MenuRenderer();
-            using (var small = new Icon(icon, ImageScalingSize)) logo = small.ToBitmap();
-            Items.Add("Open FreeDisplay", logo, delegate { panel.Open(); });
+            Items.Add("Open FreeDisplay", null, delegate { panel.Open(); });
+            UpdateIcon();
+            panel.TrayIconChanged += UpdateIcon;
             Items.Add(new ToolStripSeparator());
             Items.Add(Choices("Control display", Panel.Targets, () => panel.TargetIndex, panel.ChooseTarget));
             Items.Add(Choices("Step per press", Panel.Steps, () => panel.StepIndex, panel.ChooseStep));
@@ -25,6 +31,18 @@ namespace FreeDisplay
             Items.Add(new ToolStripSeparator());
             Items.Add("Quit FreeDisplay", null, delegate { System.Windows.Application.Current.Shutdown(); });
             PadItems(Items);
+        }
+
+        void UpdateIcon()
+        {
+            var oldIcon = current;
+            var oldLogo = logo;
+            current = TrayArtwork.CreateIcon(panel.IconStyle, SystemInformation.SmallIconSize.Width);
+            logo = TrayArtwork.Render(panel.IconStyle, ImageScalingSize.Width);
+            tray.Icon = current;
+            Items[0].Image = logo;
+            if (oldIcon != null) oldIcon.Dispose();
+            if (oldLogo != null) oldLogo.Dispose();
         }
 
         static void PadItems(ToolStripItemCollection items)
@@ -57,6 +75,8 @@ namespace FreeDisplay
             base.Dispose(disposing);
             if (disposing)
             {
+                panel.TrayIconChanged -= UpdateIcon;
+                if (current != null) { tray.Icon = null; current.Dispose(); }
                 if (logo != null) logo.Dispose();
                 menuFont.Dispose();
             }
@@ -91,19 +111,34 @@ namespace FreeDisplay
             protected override void OnRenderItemText(ToolStripItemTextRenderEventArgs e)
             {
                 e.TextColor = Color.WhiteSmoke;
+                // WinForms computes the text bounds for its default menu padding.
+                // Preserve the label column but center against the whole padded row.
+                var column = e.TextRectangle;
+                e.TextRectangle = new Rectangle(column.X, 0, column.Width, e.Item.Height);
+                e.TextFormat = (e.TextFormat & ~TextFormatFlags.Bottom) |
+                    TextFormatFlags.SingleLine | TextFormatFlags.VerticalCenter;
                 base.OnRenderItemText(e);
             }
 
             protected override void OnRenderArrow(ToolStripArrowRenderEventArgs e)
             {
                 e.ArrowColor = Accent;
+                e.ArrowRectangle = CenterInRow(e.ArrowRectangle, e.Item.Height);
                 base.OnRenderArrow(e);
             }
 
             protected override void OnRenderItemCheck(ToolStripItemImageRenderEventArgs e)
             {
-                TextRenderer.DrawText(e.Graphics, "✓", e.Item.Font, e.ImageRectangle, Accent,
-                    TextFormatFlags.NoPadding | TextFormatFlags.VerticalCenter | TextFormatFlags.HorizontalCenter);
+                var box = CenterInRow(e.ImageRectangle, e.Item.Height);
+                TextRenderer.DrawText(e.Graphics, "✓", e.Item.Font, box, Accent,
+                    TextFormatFlags.SingleLine | TextFormatFlags.NoPadding |
+                    TextFormatFlags.VerticalCenter | TextFormatFlags.HorizontalCenter);
+            }
+
+            static Rectangle CenterInRow(Rectangle bounds, int height)
+            {
+                bounds.Y = (height - bounds.Height) / 2;
+                return bounds;
             }
 
             protected override void OnRenderSeparator(ToolStripSeparatorRenderEventArgs e)

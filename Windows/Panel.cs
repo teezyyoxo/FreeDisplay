@@ -21,6 +21,8 @@ namespace FreeDisplay
         internal int StepIndex { get { return Array.IndexOf(Brightness.Steps, settings.Step); } }
         internal bool ScrollTray { get { return settings.ScrollTray; } }
         internal event Action ScrollTrayChanged = delegate { };
+        internal TrayIconStyle IconStyle { get { return settings.TrayIcon; } }
+        internal event Action TrayIconChanged = delegate { };
         readonly Settings settings;
         internal readonly Window Window = Views.Load<Window>("Panel");
         readonly DispatcherTimer check = new DispatcherTimer();
@@ -63,6 +65,12 @@ namespace FreeDisplay
             Toggle("Vendor", settings.VendorKeys, b => settings.VendorKeys = b);
             Toggle("ScrollTray", settings.ScrollTray, b => { settings.ScrollTray = b; ScrollTrayChanged(); });
             Toggle("Hud", settings.ShowHud, b => settings.ShowHud = b);
+            AddTrayChoice(TrayIconStyle.Monitor, "White monitor outline");
+            AddTrayChoice(TrayIconStyle.Sun, "Sun");
+            AddTrayChoice(TrayIconStyle.Half, "Half-lit circle");
+            AddTrayChoice(TrayIconStyle.Color, "Color monitor");
+            Find<TextBlock>("Build").Text = "Version " + BuildInfo.Version + "   ·   Build " + BuildInfo.Id;
+            Find<TextBlock>("FineHint").Text = "Hold Shift for smaller increments (" + Brightness.FineStep + "%)";
             try { Toggle("Startup", Settings.AtLogin, b => Settings.AtLogin = b); }
             catch (Exception ex) { StartupError(ex); }
 
@@ -105,6 +113,25 @@ namespace FreeDisplay
             Find<ScrollViewer>("Scroll").ScrollToBottom();
         }
 
+        void AddTrayChoice(TrayIconStyle style, string name)
+        {
+            var preview = new Image { Width = 22, Height = 22 };
+            using (var icon = TrayArtwork.CreateIcon(style, 44))
+                preview.Source = Imaging.CreateBitmapSourceFromHIcon(icon.Handle, Int32Rect.Empty,
+                    BitmapSizeOptions.FromEmptyOptions());
+            var radio = new RadioButton { Content = preview, ToolTip = name,
+                Style = (Style)Window.Resources["TrayChoice"], IsChecked = style == IconStyle };
+            System.Windows.Automation.AutomationProperties.SetName(radio, name);
+            radio.Checked += delegate
+            {
+                settings.TrayIcon = style;
+                TrayIconChanged();
+                SavePreferences();
+                Warnings();
+            };
+            Find<StackPanel>("TrayIcons").Children.Add(radio);
+        }
+
         void Toggle(string name, bool initial, Action<bool> update)
         {
             var control = Find<CheckBox>(name);
@@ -127,9 +154,14 @@ namespace FreeDisplay
             Warnings();
         }
 
-        void Save()
+        void SavePreferences()
         {
             settingsWarning = settings.Save() ? null : "Couldn’t save settings. Changes apply until you quit.";
+        }
+
+        void Save()
+        {
+            SavePreferences();
             ShowOptions();
             BindKeys();
         }
@@ -144,7 +176,7 @@ namespace FreeDisplay
                     Child = new TextBlock { Text = text, TextAlignment = TextAlignment.Center } });
             Find<Button>("Target").Content = Targets[(int)settings.Destination] + "  ▾";
             Find<Button>("Step").Content = settings.Step + "%  ▾";
-            Find<TextBlock>("Hint").Text = Targets[(int)settings.Destination] + "   ·   " + settings.Step + "%   ·   Shift for 1%";
+            Find<TextBlock>("Hint").Text = Targets[(int)settings.Destination] + "   ·   Steps: " + settings.Step + "%";
         }
 
         void BindKeys()
@@ -343,7 +375,7 @@ namespace FreeDisplay
             Find<TextBlock>("LastKey").Text = (fine ? "Shift + " : "") + key;
             var targets = Display.Select(displays, settings.Destination, position).ToList();
             if (targets.Count == 0) ShowHud(null, "No controllable display for this shortcut.");
-            foreach (var display in targets) AdjustOne(display, direction * (fine ? 1 : settings.Step));
+            foreach (var display in targets) AdjustOne(display, direction * (fine ? Brightness.FineStep : settings.Step));
         }
 
         async void AdjustOne(Display display, double delta)

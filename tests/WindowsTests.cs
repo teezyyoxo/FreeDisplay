@@ -126,11 +126,25 @@ namespace FreeDisplay
                 var display = Make(true);
                 panel.Present(new[] { display });
                 CheckTray(panel, icon);
+                CheckTrayChoices(icon);
                 CheckVendorRegistration(panel);
                 var root = (FrameworkElement)panel.Window.Content;
                 var options = (Button)panel.Window.FindName("Options");
                 ((StackPanel)panel.Window.FindName("Preferences")).Visibility = Visibility.Visible;
                 SavePreview(root, "Settings", 400);
+                var footer = (Grid)panel.Window.FindName("Footer");
+                var hints = (StackPanel)panel.Window.FindName("Hints");
+                var center = hints.TranslatePoint(new System.Windows.Point(hints.ActualWidth / 2,
+                    hints.ActualHeight / 2), footer);
+                Check(Math.Abs(center.X - footer.ActualWidth / 2) <= 1 &&
+                    Math.Abs(center.Y - footer.ActualHeight / 2) <= 1, "center both footer lines independently of Quit");
+                Check(((TextBlock)panel.Window.FindName("Hint")).Text == "All displays   ·   Steps: " +
+                    Brightness.DefaultStep + "%" && ((TextBlock)panel.Window.FindName("FineHint")).Text ==
+                    "Hold Shift for smaller increments (1%)", "show steps and precise adjustment in the footer");
+                Check(BuildInfo.Id.Length == 8 && BuildInfo.Id.All(char.IsLetterOrDigit) &&
+                    BuildInfo.Id.Any(char.IsDigit) && BuildInfo.Id.Any(char.IsLetter) &&
+                    ((TextBlock)panel.Window.FindName("Build")).Text == "Version " + BuildInfo.Version +
+                    "   ·   Build " + BuildInfo.Id, "show the embedded version and build ID in Settings");
                 var cards = (StackPanel)panel.Window.FindName("Cards");
                 var card = (Border)cards.Children[0];
                 var slider = (Slider)card.FindName("Level");
@@ -407,23 +421,30 @@ namespace FreeDisplay
             Check(wheel.Add(80, false) == 0 && wheel.Add(40, true) == 0, "Shift starts a new fine adjustment");
             wheel.Reset();
             Check(wheel.Add(80, true) == 0, "leaving the icon discards a partial notch");
+            var tray = TrayIconLocation.Host.Taskbar;
+            var overflow = TrayIconLocation.Host.Overflow;
+            var rect = new Rectangle(-55, 100, 32, 40);
             var point = new Point(-40, 120);
-            var window = (IntPtr)3;
-            bool fine;
-            wheel.Reset();
-            wheel.Defer(point, 120, true, 300);
-            wheel.Defer(point, 120, true, 301);
-            Check(wheel.Confirm(point, 310, out fine) == 2 && fine && wheel.Confirm(point, 312, out fine) == 0,
-                "motion followed by hover applies queued notches exactly once");
-            wheel.Defer(point, -120, false, 400);
-            Check(wheel.Confirm(Point.Empty, 402, out fine) == 0, "never apply queued input from a neighbouring icon");
-            wheel.Defer(point, -120, false, 500);
-            Check(wheel.Confirm(point, 602, out fine) == 0, "drop late hover confirmations");
-            Check(TrayWheel.IsCurrent(point, window, point, window) &&
-                !TrayWheel.IsCurrent(point, window, new Point(-41, 120), window) &&
-                !TrayWheel.IsCurrent(point, window, point, (IntPtr)7) &&
-                !TrayWheel.IsCurrent(point, IntPtr.Zero, point, IntPtr.Zero),
-                "ignore motion to a neighbour, covered icon and closed flyout");
+            Check(TrayIconLocation.Hit(tray, 0, rect, point, false, true) &&
+                TrayIconLocation.Hit(tray, 0, rect, new Point(-24, 139), true),
+                "identified icon accepts wheel without a mouse-move callback and across its full bounds");
+            Check(!TrayIconLocation.Hit(tray, 0, rect, point, false),
+                "ignore the shared overflow arrow even when Explorer reports S_OK");
+            Check(!TrayIconLocation.Hit(tray, 0, rect, new Point(-23, 120), true) &&
+                !TrayIconLocation.Hit(tray, 0, rect, new Point(-55, 140), true),
+                "stale hover never authorizes an adjacent icon");
+            Check(!TrayIconLocation.Hit(tray, 1, rect, point, true) &&
+                !TrayIconLocation.Hit(tray, 0, Rectangle.Empty, point, false),
+                "collapsed overflow arrow and empty icon bounds are ignored");
+            Check(!TrayIconLocation.Hit(TrayIconLocation.Host.Other, 0, rect, point, true),
+                "do not scroll through a covering window");
+            Check(TrayIconLocation.Hit(overflow, 0, rect, point, false) &&
+                TrayIconLocation.Hit(overflow, 1, Rectangle.Empty, point, true) &&
+                !TrayIconLocation.Hit(overflow, 1, Rectangle.Empty, point, false),
+                "open overflow uses the icon rectangle or an explicit Explorer hover");
+            Check(!TrayIconLocation.Hit(tray, -1, Rectangle.Empty, point, false) &&
+                TrayIconLocation.Hit(tray, -1, Rectangle.Empty, point, true),
+                "unavailable shell geometry requires an explicit icon hover");
             using (var old = new StringReader("<Settings><Step>10</Step></Settings>"))
             {
                 var settings = (Settings)new System.Xml.Serialization.XmlSerializer(typeof(Settings)).Deserialize(old);
@@ -435,15 +456,16 @@ namespace FreeDisplay
         {
             var settings = SilentSettings();
             using (var panel = new Panel(settings, icon))
-            using (var menu = new TrayMenu(panel, icon))
-            using (var tray = new Forms.NotifyIcon { ContextMenuStrip = menu })
-            using (var wheel = new TrayWheel(tray, panel))
+            using (var tray = new Forms.NotifyIcon())
+            using (var menu = new TrayMenu(panel, tray))
             {
+                tray.ContextMenuStrip = menu;
+                using (var wheel = new TrayWheel(tray, panel))
+                    Check(tray.Text.Contains("Scroll") && ((CheckBox)panel.Window.FindName("ScrollTray")).IsChecked == true,
+                        "tray tooltip and scroll preference");
                 var left = Make(false);
                 var main = Make(true);
                 panel.Present(new[] { main, left });
-                Check(tray.Text.Contains("Scroll") && ((CheckBox)panel.Window.FindName("ScrollTray")).IsChecked == true,
-                    "tray tooltip and scroll preference");
                 panel.ScrollBrightness(2, false, new Point(-40, 120));
                 await left.Pending;
                 Check(left.Confirmed == 58 && main.Pending == null, "wheel uses event display and configured step");
@@ -465,9 +487,78 @@ namespace FreeDisplay
             }
         }
 
+        static void CheckTrayChoices(Icon icon)
+        {
+            foreach (TrayIconStyle style in Enum.GetValues(typeof(TrayIconStyle)))
+            using (var frame = TrayArtwork.CreateIcon(style, 16))
+            using (var actual = new Bitmap(16, 16))
+            using (var graphics = Graphics.FromImage(actual))
+            {
+                graphics.Clear(System.Drawing.Color.Black);
+                graphics.DrawIcon(frame, new Rectangle(0, 0, 16, 16));
+                int lit = 0;
+                for (int y = 0; y < 16; y++)
+                    for (int x = 0; x < 16; x++)
+                        if (actual.GetPixel(x, y).R >= 140) lit++;
+                Check(frame.Width == 16 && frame.Height == 16 && lit >= 30,
+                    "legible 16 px Windows tray icon for " + style);
+            }
+
+            foreach (int size in new[] { 16, 20, 24, 32, 40, 48 })
+            using (var image = TrayArtwork.Render(TrayIconStyle.Monitor, size))
+            {
+                int left = size, top = size, right = 0, bottom = 0;
+                bool white = true;
+                for (int y = 0; y < size; y++)
+                for (int x = 0; x < size; x++)
+                {
+                    var pixel = image.GetPixel(x, y);
+                    if (pixel.A < 128) continue;
+                    white &= pixel.R >= 250 && pixel.G >= 250 && pixel.B >= 250;
+                    top = Math.Min(top, y);
+                    left = Math.Min(left, x);
+                    bottom = Math.Max(bottom, y);
+                    right = Math.Max(right, x);
+                }
+                Check(white && right - left + 1 >= size * .90 && bottom - top + 1 >= size * .83 &&
+                    top > 0 && top + bottom == size - 1 && left + right == size - 1 &&
+                    image.GetPixel(size / 2, size / 2).A == 0, size + " px centered white monitor outline");
+            }
+
+            string path = Path.GetTempFileName();
+            try
+            {
+                File.WriteAllText(path, "<Settings><Step>10</Step><ScrollTray>false</ScrollTray></Settings>");
+                var settings = Settings.Load(path);
+                using (var panel = new Panel(settings, icon))
+                using (var tray = new Forms.NotifyIcon())
+                using (var menu = new TrayMenu(panel, tray))
+                {
+                    var row = (StackPanel)panel.Window.FindName("TrayIcons");
+                    var options = row.Children.OfType<RadioButton>().ToArray();
+                    Check(options.Length == 4 && options[0].IsChecked == true && panel.IconStyle == TrayIconStyle.Monitor &&
+                        options.All(option => ((System.Windows.Controls.Image)option.Content).Source != null &&
+                            !string.IsNullOrEmpty(System.Windows.Automation.AutomationProperties.GetName(option))),
+                        "existing settings get the outline and four named previews");
+                    foreach (int i in new[] { 1, 2, 3, 0 })
+                    {
+                        var previous = tray.Icon;
+                        var previousImage = menu.Items[0].Image;
+                        options[i].IsChecked = true;
+                        var saved = Settings.Load(path);
+                        Check(options.Count(o => o.IsChecked == true) == 1 && saved.TrayIcon == (TrayIconStyle)i &&
+                            panel.IconStyle == saved.TrayIcon && !saved.ScrollTray && saved.Step == 10 &&
+                            tray.Icon != previous && tray.Icon.Handle != IntPtr.Zero && menu.Items[0].Image != previousImage,
+                            "preview applies live and persists without changing wheel preferences: " + (TrayIconStyle)i);
+                    }
+                }
+            }
+            finally { File.Delete(path); }
+        }
+
         static void CheckTray(Panel panel, Icon icon)
         {
-            // Check the GDI+ path used by the menu, including small icon frames.
+            // Check the Windows executable's embedded icon, including small frames.
             foreach (int size in new[] { 16, 32, 64 })
             using (var frame = new Icon(icon, size, size))
             using (var decoded = frame.ToBitmap())
@@ -483,10 +574,28 @@ namespace FreeDisplay
                     }
                 Check(matches, size + " px Windows icon matches opaque artwork");
             }
-            using (var menu = new TrayMenu(panel, icon))
+            using (var tray = new Forms.NotifyIcon())
+            using (var menu = new TrayMenu(panel, tray))
             {
                 var parents = menu.Items.OfType<Forms.ToolStripMenuItem>().Where(i => i.HasDropDownItems).ToArray();
                 Check(parents.Length == 2, "tray menu contains display and step submenus");
+                if (!Forms.SystemInformation.HighContrast)
+                {
+                    using (var bitmap = new Bitmap(260, 64))
+                    using (var graphics = Graphics.FromImage(bitmap))
+                    {
+                        foreach (var item in new[] { parents[0], parents[1].DropDownItems[0] })
+                        {
+                            item.Size = new System.Drawing.Size(230, 40);
+                            var args = new Forms.ToolStripItemTextRenderEventArgs(graphics, item, item.Text,
+                                new Rectangle(30, 3, 160, 17), System.Drawing.Color.White, item.Font, Forms.TextFormatFlags.Left);
+                            menu.Renderer.DrawItemText(args);
+                            Check(args.TextRectangle == new Rectangle(30, 0, 160, item.Height) &&
+                                (args.TextFormat & Forms.TextFormatFlags.VerticalCenter) != 0,
+                                "center padded menu text in " + item.Text);
+                        }
+                    }
+                }
                 Check(parents[0].DropDownItems.Cast<Forms.ToolStripItem>().Select(i => i.Text).SequenceEqual(Panel.Targets)
                     && parents[1].DropDownItems.Cast<Forms.ToolStripItem>().Select(i => i.Text).SequenceEqual(Panel.Steps),
                     "tray choices match Settings");

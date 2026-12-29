@@ -7,7 +7,7 @@
 | Platform | Latest version | Requirements |
 | --- | --- | --- |
 | macOS | [**Download FreeDisplay 1.1.2 · ZIP**](https://github.com/teezyyoxo/FreeDisplay/releases/download/v1.1.2/FreeDisplay-1.1.2.zip) | macOS 14 or later |
-| Windows | [**Download 0.2.0 preview 2 · ZIP**](https://github.com/teezyyoxo/FreeDisplay/releases/download/windows-v0.2.0-preview.2/FreeDisplay-Windows-0.2.0-preview.2-x64.zip) · [SHA-256](https://github.com/teezyyoxo/FreeDisplay/releases/download/windows-v0.2.0-preview.2/FreeDisplay-Windows-0.2.0-preview.2-x64.zip.sha256) | Windows 10 or 11 x64, .NET Framework 4.8, DDC/CI monitor |
+| Windows | [**Download 0.2.0 preview 3 · ZIP**](https://github.com/teezyyoxo/FreeDisplay/releases/download/windows-v0.2.0-preview.3/FreeDisplay-Windows-0.2.0-preview.3-x64.zip) · [SHA-256](https://github.com/teezyyoxo/FreeDisplay/releases/download/windows-v0.2.0-preview.3/FreeDisplay-Windows-0.2.0-preview.3-x64.zip.sha256) | Windows 10 or 11 x64, .NET Framework 4.8, DDC/CI monitor |
 
 [All releases](https://github.com/teezyyoxo/FreeDisplay/releases) · [Installation](#installation) · [Screenshots](#screenshots) · [Report an issue](https://github.com/teezyyoxo/FreeDisplay/issues)
 
@@ -35,9 +35,11 @@ Point at a monitor and use the brightness keys to change its actual backlight. E
 
 ### Windows preview
 
-[**New in 0.2.0 preview 2**](https://github.com/teezyyoxo/FreeDisplay/releases/tag/windows-v0.2.0-preview.2) · Use the Logitech MX Keys sun buttons without Fn. Switch your monitor back to Windows and FreeDisplay reconnects automatically.
+[**New in 0.2.0 preview 3**](https://github.com/teezyyoxo/FreeDisplay/releases/tag/windows-v0.2.0-preview.3) · Scrolling now works across the full tray icon. Choose a larger, centered icon in **Settings → Tray icon**. The selection takes effect immediately.
 
-<img src="docs/images/windows-tray-icon.png" width="20" alt="FreeDisplay system tray icon"> **Hover over the monitor icon and scroll up to brighten or down to dim.** Hold **Shift** for 1% steps. If the icon is hidden, open **Show hidden icons** beside the clock first. Click the icon for sliders or right-click for quick settings.
+<img src="docs/images/windows-tray-choices.png" width="360" alt="Tray icon previews for a white monitor outline, sun, half-lit circle and color monitor">
+
+<img src="docs/images/windows-tray-icon.png" width="20" alt="White monitor outline"> **Scroll up to brighten or down to dim.** Hold **Shift** for 1% steps. To keep FreeDisplay visible, drag its icon from **Show hidden icons** to the tray beside the clock. Click for sliders or right-click for quick settings.
 
 <table>
   <tr>
@@ -48,8 +50,8 @@ Point at a monitor and use the brightness keys to change its actual backlight. E
       <sub><b>Automatic reconnect</b> · The slider returns when the monitor responds.</sub>
     </td>
     <td align="center" valign="top" width="50%">
-      <img src="docs/images/windows-settings.png" width="350" alt="Last shortcut shows Logitech sun down in FreeDisplay settings"><br>
-      <sub><b>Last shortcut</b> · See which brightness signal reached FreeDisplay.</sub><br><br>
+      <img src="docs/images/windows-settings.png" width="350" alt="Settings showing a Shift and wheel adjustment, four tray icons, version and example build ID"><br>
+      <sub><b>Settings</b> · Preview icons, check the last shortcut and find your build ID.</sub><br><br>
       <img src="docs/images/windows-hud.png" width="284" alt="G32QC A on-screen brightness indicator at 48 percent"><br>
       <sub><b>On-screen indicator</b> · See the level without opening the panel.</sub>
     </td>
@@ -111,6 +113,7 @@ The two menu screenshots show the v1.0.1 interface. The brightness features belo
 - **Logitech MX Keys** · Press the sun keys without holding Fn or changing Fn Lock. **Logitech & Apple sun keys** is on by default. Check **Settings → Last shortcut** to see what FreeDisplay received. [Magic Keyboard support is experimental.](Windows/README.md#logitech-mx-keys-and-apple-magic-keyboard)
 - **Automatic reconnect** · Leave FreeDisplay running when you turn off the monitor or use it with another computer. When it responds again, FreeDisplay reads its current brightness and restores your shortcuts. [How reconnection works](Windows/README.md#automatic-reconnection)
 - **Tray scrolling** · Scroll up to brighten or down to dim. Turn it off in **Settings → Scroll over tray icon**.
+- **Tray appearance** · Choose the white monitor outline, sun, half-lit circle or color monitor. The right-click menu uses the same icon.
 - **Keyboard shortcuts** · Press **F1** or **Ctrl+Alt+↓** to dim and **F2** or **Ctrl+Alt+↑** to brighten. Disable **Function keys** to keep Help and Rename. Plain arrows stay available for navigation.
 - **Display and step size** · Right-click the tray icon to choose **Control display** and **Step per press**. Keys and scrolling share the same target and step (6.25% by default). Hold **Shift** for 1% steps. With **Under pointer**, scrolling adjusts the monitor showing the tray.
 - **Individual controls** · Set each monitor’s hardware brightness with its slider. Settings also lets you toggle the on-screen indicator and start at sign-in.
@@ -154,9 +157,9 @@ The two menu screenshots show the v1.0.1 interface. The brightness features belo
 
 ### Windows
 
-Extract the [portable ZIP](https://github.com/teezyyoxo/FreeDisplay/releases/download/windows-v0.2.0-preview.2/FreeDisplay-Windows-0.2.0-preview.2-x64.zip) to a permanent folder and open **FreeDisplay.exe**. The preview is unsigned. Quit the previous version before replacing it. See the [Windows guide](Windows/README.md) for keyboard setup and troubleshooting.
+Extract the [portable ZIP](https://github.com/teezyyoxo/FreeDisplay/releases/download/windows-v0.2.0-preview.3/FreeDisplay-Windows-0.2.0-preview.3-x64.zip) to a permanent folder and open **FreeDisplay.exe**. The preview is unsigned. Quit the previous version before replacing it. See the [Windows guide](Windows/README.md) for keyboard setup and troubleshooting.
 
-Build this branch for the latest changes, or check out the [published Windows preview](https://github.com/teezyyoxo/FreeDisplay/tree/windows-v0.2.0-preview.2) to reproduce the download. Run the following in PowerShell from the checkout root. This uses the .NET Framework tools included with Windows, tests against simulated monitors and runs a read-only probe.
+Build this branch for the latest changes, or check out the [Windows preview source](https://github.com/teezyyoxo/FreeDisplay/tree/windows-v0.2.0-preview.3). Each build gets a new eight-character ID in **Settings**. The [changelog](CHANGELOG.md) records the published build. Run the following in PowerShell from the checkout root to test against simulated monitors and run a read-only probe.
 
 ```powershell
 .\build.ps1 -Test -Probe

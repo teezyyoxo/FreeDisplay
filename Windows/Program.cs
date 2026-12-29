@@ -9,11 +9,25 @@ using Forms = System.Windows.Forms;
 [assembly: AssemblyProduct("FreeDisplay for Windows")]
 [assembly: AssemblyDescription("Hardware brightness controls for external monitors")]
 [assembly: AssemblyVersion("0.2.0.0")]
-[assembly: AssemblyFileVersion("0.2.0.2")]
-[assembly: AssemblyInformationalVersion("0.2.0-preview.2")]
+[assembly: AssemblyFileVersion("0.2.0.3")]
+[assembly: AssemblyInformationalVersion("0.2.0-preview.3")]
 
 namespace FreeDisplay
 {
+    internal static class BuildInfo
+    {
+        internal static readonly string Version = typeof(BuildInfo).Assembly
+            .GetCustomAttribute<AssemblyInformationalVersionAttribute>().InformationalVersion;
+        internal static readonly string Id = ReadId();
+
+        static string ReadId()
+        {
+            using (var stream = typeof(BuildInfo).Assembly.GetManifestResourceStream("BuildId.txt"))
+            using (var reader = new System.IO.StreamReader(stream))
+                return reader.ReadToEnd().Trim();
+        }
+    }
+
     internal static class Program
     {
         [STAThread]
@@ -37,15 +51,14 @@ namespace FreeDisplay
             var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
             using (var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream("FreeDisplay.ico"))
             using (var icon = new Icon(stream, 64, 64))
-            using (var small = new Icon(icon, Forms.SystemInformation.SmallIconSize))
-            using (var tray = new Forms.NotifyIcon { Icon = small, Text = "FreeDisplay" })
+            using (var tray = new Forms.NotifyIcon { Text = "FreeDisplay" })
             {
                 app.Startup += delegate
                 {
                     var panel = new Panel(Settings.Load(), icon);
                     var wait = ThreadPool.RegisterWaitForSingleObject(reopen,
                         (state, timedOut) => app.Dispatcher.BeginInvoke(new Action(panel.Open)), null, -1, false);
-                    var menu = new TrayMenu(panel, icon);
+                    var menu = new TrayMenu(panel, tray);
                     tray.ContextMenuStrip = menu;
                     var wheel = new TrayWheel(tray, panel);
                     tray.MouseClick += (sender, e) =>

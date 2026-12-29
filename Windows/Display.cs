@@ -11,6 +11,7 @@ namespace FreeDisplay
     {
         internal const int Segments = 16;
         internal const double DefaultStep = 100.0 / Segments;
+        internal const double FineStep = 1;
         internal static readonly double[] Steps = { 1, 2, 5, DefaultStep, 10, 20 };
 
         internal static double Clamp(double level)

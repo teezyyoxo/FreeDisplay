@@ -4,6 +4,14 @@ All notable changes to FreeDisplay are documented here.
 
 ---
 
+## Windows 0.2.0 preview 3
+
+- Fix wheel scrolling across the full tray icon when Explorer misses a pointer movement. Ignore the **Show hidden icons** arrow.
+- Enlarge the tray icons and use a centered white monitor outline by default. Choose a sun, a half-lit circle or a color monitor in **Settings → Tray icon**. Each preview applies immediately.
+- Center the text, checkmarks and arrows vertically in the tray menu and its submenus.
+- Center the panel footer and show the selected step and the 1% Shift adjustment.
+- Show the version and a random eight-character build ID at the bottom of Settings.
+
 ## Windows 0.2.0 preview 2
 
 - Use Logitech MX Keys sun buttons without holding Fn or changing Fn Lock. Check the last shortcut in Settings. Apple Magic Keyboard support is experimental.

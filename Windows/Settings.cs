@@ -16,21 +16,25 @@ namespace FreeDisplay
         public bool MediaKeys = true;
         public bool VendorKeys = true;
         public bool ScrollTray = true;
+        public TrayIconStyle TrayIcon = TrayIconStyle.Monitor;
         public bool ShowHud = true;
         public double Step = Brightness.DefaultStep;
         public Target Destination = Target.Pointer;
 
-        static readonly string FilePath = Path.Combine(
+        static readonly string DefaultPath = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
             "FreeDisplay", "settings.xml");
+        string filePath = DefaultPath;
 
-        internal static Settings Load()
+        internal static Settings Load(string path = null)
         {
+            path = path ?? DefaultPath;
             try
             {
-                using (var stream = File.OpenRead(FilePath))
+                using (var stream = File.OpenRead(path))
                 {
                     var settings = (Settings)new XmlSerializer(typeof(Settings)).Deserialize(stream);
+                    settings.filePath = path;
                     if (Array.IndexOf(Brightness.Steps, settings.Step) < 0) settings.Step = Brightness.DefaultStep;
                     return settings;
                 }
@@ -38,18 +42,18 @@ namespace FreeDisplay
             catch (IOException) { }
             catch (UnauthorizedAccessException) { }
             catch (InvalidOperationException) { }
-            return new Settings();
+            return new Settings { filePath = path };
         }
 
         internal bool Save()
         {
             try
             {
-                Directory.CreateDirectory(Path.GetDirectoryName(FilePath));
-                using (var stream = File.Create(FilePath + ".tmp"))
+                Directory.CreateDirectory(Path.GetDirectoryName(filePath));
+                using (var stream = File.Create(filePath + ".tmp"))
                     new XmlSerializer(typeof(Settings)).Serialize(stream, this);
-                if (File.Exists(FilePath)) File.Replace(FilePath + ".tmp", FilePath, null);
-                else File.Move(FilePath + ".tmp", FilePath);
+                if (File.Exists(filePath)) File.Replace(filePath + ".tmp", filePath, null);
+                else File.Move(filePath + ".tmp", filePath);
                 return true;
             }
             catch (IOException) { }

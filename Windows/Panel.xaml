@@ -52,6 +52,33 @@
                 </Setter.Value>
             </Setter>
         </Style>
+        <Style x:Key="TrayChoice" TargetType="RadioButton">
+            <Setter Property="Width" Value="38"/>
+            <Setter Property="Height" Value="32"/>
+            <Setter Property="Margin" Value="5,0,0,0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="Tile" Background="#121E30" BorderThickness="1" BorderBrush="#42516A" CornerRadius="7">
+                            <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Tile" Property="Background" Value="#344B64"/>
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Tile" Property="Background" Value="#254864"/>
+                                <Setter TargetName="Tile" Property="BorderBrush" Value="#7DD5F7"/>
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Tile" Property="BorderBrush" Value="White"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
         <Style x:Key="Section" TargetType="TextBlock">
             <Setter Property="FontSize" Value="12"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
@@ -151,6 +178,11 @@
                                 <Button x:Name="Step" DockPanel.Dock="Right" Foreground="#91DCFF"/>
                             </DockPanel>
                             <DockPanel Style="{StaticResource Row}">
+                                <TextBlock VerticalAlignment="Center">Tray icon</TextBlock>
+                                <StackPanel x:Name="TrayIcons" Orientation="Horizontal" VerticalAlignment="Center"
+                                            DockPanel.Dock="Right" KeyboardNavigation.DirectionalNavigation="Cycle"/>
+                            </DockPanel>
+                            <DockPanel Style="{StaticResource Row}">
                                 <TextBlock VerticalAlignment="Center" ToolTip="Scroll up to brighten or down to dim. Hold Shift for 1% steps.">Scroll over tray icon</TextBlock>
                                 <CheckBox x:Name="ScrollTray" DockPanel.Dock="Right" AutomationProperties.Name="Scroll over tray icon to adjust brightness"/>
                             </DockPanel>
@@ -162,13 +194,21 @@
                                 <TextBlock VerticalAlignment="Center">Start at sign-in</TextBlock>
                                 <CheckBox x:Name="Startup" DockPanel.Dock="Right" AutomationProperties.Name="Start at sign-in"/>
                             </DockPanel>
+                            <Border Height="1" Background="#17FFFFFF"/>
+                            <TextBlock x:Name="Build" TextAlignment="Center" FontSize="12" Margin="0,10,0,6"
+                                       Foreground="{StaticResource Muted}" ToolTip="Include this version and build ID when reporting an issue"/>
                         </StackPanel>
                     </Border>
                 </StackPanel>
-                <DockPanel Margin="5,10,0,0">
-                    <TextBlock x:Name="Hint" FontSize="12" VerticalAlignment="Center" Foreground="{StaticResource Muted}"/>
-                    <Button x:Name="Quit" HorizontalAlignment="Right" FontSize="12" Foreground="#CBD5E5">Quit</Button>
-                </DockPanel>
+                <Grid x:Name="Footer" Margin="0,12,0,0" MinHeight="36">
+                    <StackPanel x:Name="Hints" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="48,0">
+                        <TextBlock x:Name="Hint" TextAlignment="Center" FontSize="12" FontWeight="SemiBold"
+                                   Foreground="#E2EAF8" TextWrapping="Wrap"/>
+                        <TextBlock x:Name="FineHint" TextAlignment="Center" FontSize="12" Margin="0,2,0,0"
+                                   Foreground="{StaticResource Muted}" TextWrapping="Wrap"/>
+                    </StackPanel>
+                    <Button x:Name="Quit" HorizontalAlignment="Right" VerticalAlignment="Center" FontSize="12" Foreground="#CBD5E5">Quit</Button>
+                </Grid>
             </StackPanel>
         </ScrollViewer>
     </Border>

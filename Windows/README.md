@@ -1,6 +1,6 @@
 # FreeDisplay for Windows
 
-Portable 0.2.0 preview 2 for Windows 10 and 11 x64 with .NET Framework 4.8 and an external DDC/CI monitor.
+Portable 0.2.0 preview 3 for Windows 10 and 11 x64 with .NET Framework 4.8 and an external DDC/CI monitor.
 
 ## Get started
 
@@ -26,17 +26,23 @@ Hold **Shift** while scrolling or pressing a shortcut for 1% steps. The default 
 
 The wheel works when the pointer is over the icon and its menu is closed. **Settings → Scroll over tray icon** switches it off independently of the keyboard. Horizontal scrolling is ignored. **Last shortcut** shows the most recent wheel or key adjustment.
 
-<img src="https://raw.githubusercontent.com/teezyyoxo/FreeDisplay/windows-v0.2.0-preview.2/docs/images/windows-tray-icon.png" alt="FreeDisplay tray icon" width="20"> Look for this monitor icon by the clock or under **Show hidden icons**. Click it to open the panel. Right-click it for **Control display**, **Step per press**, **Refresh displays**, **Settings** and **Quit FreeDisplay**.
+Look for the white monitor outline by the clock or under **Show hidden icons**. Open the flyout to scroll over the icon there. Scrolling over the arrow itself has no effect. Click the icon to open the panel. Right-click it for **Control display**, **Step per press**, **Refresh displays**, **Settings** and **Quit FreeDisplay**.
 
-<img src="https://raw.githubusercontent.com/teezyyoxo/FreeDisplay/windows-v0.2.0-preview.2/docs/images/windows-panel.png" width="320" alt="FreeDisplay brightness controls"> <img src="https://raw.githubusercontent.com/teezyyoxo/FreeDisplay/windows-v0.2.0-preview.2/docs/images/windows-tray-display.png" width="417" alt="Tray menu with the display submenu open">
+To keep FreeDisplay beside the clock, drag the icon from **Show hidden icons** into the visible tray. Install updates in the same folder so Windows can remember your choice.
 
-<img src="https://raw.githubusercontent.com/teezyyoxo/FreeDisplay/windows-v0.2.0-preview.2/docs/images/windows-tray-step.png" width="340" alt="Tray menu and brightness steps">
+In **Settings → Tray icon**, select the white monitor outline, sun, half-lit circle or color monitor. The tray and menu update immediately and remember your choice.
+
+<img src="https://raw.githubusercontent.com/teezyyoxo/FreeDisplay/windows-v0.2.0-preview.3/docs/images/windows-tray-choices.png" width="360" alt="Four tray icon previews">
+
+<img src="https://raw.githubusercontent.com/teezyyoxo/FreeDisplay/windows-v0.2.0-preview.3/docs/images/windows-panel.png" width="320" alt="FreeDisplay brightness controls"> <img src="https://raw.githubusercontent.com/teezyyoxo/FreeDisplay/windows-v0.2.0-preview.3/docs/images/windows-tray-display.png" width="417" alt="Tray menu with the display submenu open">
+
+<img src="https://raw.githubusercontent.com/teezyyoxo/FreeDisplay/windows-v0.2.0-preview.3/docs/images/windows-tray-step.png" width="340" alt="Tray menu and brightness steps">
 
 ## Logitech MX Keys and Apple Magic Keyboard
 
 **Logitech & Apple sun keys** is on by default. On MX Keys, point at the monitor and tap a sun key without holding Fn. You can keep your usual Fn Lock setting and Logi Options+ assignments. Check **Settings → Last shortcut** to see what FreeDisplay received.
 
-<img src="https://raw.githubusercontent.com/teezyyoxo/FreeDisplay/windows-v0.2.0-preview.2/docs/images/windows-settings.png" width="320" alt="Last shortcut showing Logitech sun down with the sun keys enabled">
+<img src="https://raw.githubusercontent.com/teezyyoxo/FreeDisplay/windows-v0.2.0-preview.3/docs/images/windows-settings.png" width="320" alt="Settings showing the last wheel adjustment, tray icons and an example build ID">
 
 | Last shortcut | What reached FreeDisplay |
 | --- | --- |
@@ -57,10 +63,11 @@ Leave FreeDisplay running when you turn off a monitor or switch it to another co
 
 Some input switches leave the Windows desktop unchanged. While the screen is awake, FreeDisplay checks connected monitors roughly every 15 seconds and also reads brightness on the next shortcut after idle. When a monitor returns, FreeDisplay uses the level it reports and drops missed adjustments. If no monitor responds, it releases the shortcuts and registers them again on reconnection.
 
-<img src="https://raw.githubusercontent.com/teezyyoxo/FreeDisplay/windows-v0.2.0-preview.2/docs/images/windows-reconnect.png" width="320" alt="Automatic reconnection in progress for the G32QC A">
+<img src="https://raw.githubusercontent.com/teezyyoxo/FreeDisplay/windows-v0.2.0-preview.3/docs/images/windows-reconnect.png" width="320" alt="Automatic reconnection in progress for the G32QC A">
 
 ## Troubleshooting
 
+- When reporting an issue, include the **version** and **build ID** at the bottom of Settings. Each build gets its own ID. Check the [release notes](https://github.com/teezyyoxo/FreeDisplay/releases/tag/windows-v0.2.0-preview.3) for the published ID. Screenshots show an example.
 - If a shortcut is unavailable, close the other app using it and click the refresh icon. If a monitor stays unavailable, check DDC/CI, the cable, dock, input and monitor mode. Some HDR modes lock brightness.
 - Click **Refresh displays** to rescan immediately.
 - This preview supports external monitors with readable DDC/CI brightness. It does not implement laptop panel controls, gamma dimming, HDR boost, HiDPI or macOS display presets.
