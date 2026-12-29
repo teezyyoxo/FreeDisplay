@@ -4,6 +4,11 @@ All notable changes to FreeDisplay are documented here.
 
 ---
 
+## Windows 0.2.0 preview 1
+
+- Scroll up over FreeDisplay’s tray icon to brighten or down to dim. The wheel uses the same target and step size as the keyboard. Hold Shift for 1% steps.
+- Combine small movements from high-resolution wheels into full steps. Settings shows the last wheel or key input and lets you turn off tray scrolling independently.
+
 ## Windows 0.1.0 preview 2
 
 - Right-click the tray icon to choose which display to control or how far each key press moves the slider. Checkmarks follow the same preferences as Settings.

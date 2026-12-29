@@ -8,9 +8,9 @@ using Forms = System.Windows.Forms;
 [assembly: AssemblyTitle("FreeDisplay")]
 [assembly: AssemblyProduct("FreeDisplay for Windows")]
 [assembly: AssemblyDescription("Hardware brightness controls for external monitors")]
-[assembly: AssemblyVersion("0.1.0.0")]
-[assembly: AssemblyFileVersion("0.1.0.2")]
-[assembly: AssemblyInformationalVersion("0.1.0-preview.2")]
+[assembly: AssemblyVersion("0.2.0.0")]
+[assembly: AssemblyFileVersion("0.2.0.1")]
+[assembly: AssemblyInformationalVersion("0.2.0-preview.1")]
 
 namespace FreeDisplay
 {
@@ -47,6 +47,7 @@ namespace FreeDisplay
                         (state, timedOut) => app.Dispatcher.BeginInvoke(new Action(panel.Open)), null, -1, false);
                     var menu = new TrayMenu(panel, icon);
                     tray.ContextMenuStrip = menu;
+                    var wheel = new TrayWheel(tray, panel);
                     tray.MouseClick += (sender, e) =>
                     {
                         if (e.Button == Forms.MouseButtons.Left) panel.Open();
@@ -54,6 +55,7 @@ namespace FreeDisplay
                     app.Exit += delegate
                     {
                         wait.Unregister(null);
+                        wheel.Dispose();
                         tray.Visible = false;
                         tray.ContextMenuStrip = null;
                         menu.Dispose();

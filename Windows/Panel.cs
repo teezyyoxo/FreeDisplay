@@ -19,6 +19,8 @@ namespace FreeDisplay
         internal static readonly string[] Steps = Brightness.Steps.Select(s => s + "%").ToArray();
         internal int TargetIndex { get { return (int)settings.Destination; } }
         internal int StepIndex { get { return Array.IndexOf(Brightness.Steps, settings.Step); } }
+        internal bool ScrollTray { get { return settings.ScrollTray; } }
+        internal event Action ScrollTrayChanged = delegate { };
         readonly Settings settings;
         internal readonly Window Window = Views.Load<Window>("Panel");
         readonly DispatcherTimer settle = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1.5) };
@@ -30,7 +32,7 @@ namespace FreeDisplay
         System.Drawing.Rectangle area;
         int generation;
         bool closed;
-        string shortcutWarning, settingsWarning;
+        string shortcutWarning, settingsWarning, wheelWarning;
 
         T Find<T>(string name) { return (T)Window.FindName(name); }
 
@@ -55,6 +57,7 @@ namespace FreeDisplay
             Toggle("Function", settings.FunctionKeys, b => settings.FunctionKeys = b);
             Toggle("Arrows", settings.ArrowKeys, b => settings.ArrowKeys = b);
             Toggle("Media", settings.MediaKeys, b => settings.MediaKeys = b);
+            Toggle("ScrollTray", settings.ScrollTray, b => { settings.ScrollTray = b; ScrollTrayChanged(); });
             Toggle("Hud", settings.ShowHud, b => settings.ShowHud = b);
             try { Toggle("Startup", Settings.AtLogin, b => Settings.AtLogin = b); }
             catch (Exception ex) { StartupError(ex); }
@@ -148,7 +151,13 @@ namespace FreeDisplay
 
         void Warnings()
         {
-            Views.Text(Find<TextBlock>("Warnings"), (shortcutWarning + " " + settingsWarning).Trim());
+            Views.Text(Find<TextBlock>("Warnings"), (shortcutWarning + " " + settingsWarning + " " + wheelWarning).Trim());
+        }
+
+        internal void WheelUnavailable(bool failed)
+        {
+            wheelWarning = failed ? "Tray scrolling unavailable. Move off the icon and try again." : null;
+            Warnings();
         }
 
         internal void Open()
@@ -222,8 +231,19 @@ namespace FreeDisplay
 
         internal void Adjust(int direction, bool fine, string key)
         {
+            AdjustAt(direction, fine, key, Forms.Cursor.Position);
+        }
+
+        internal void ScrollBrightness(int steps, bool fine, System.Drawing.Point position)
+        {
+            if (!settings.ScrollTray || steps == 0 || !displays.Any(d => d.Available)) return;
+            AdjustAt(steps, fine, steps > 0 ? "Wheel up" : "Wheel down", position);
+        }
+
+        void AdjustAt(int direction, bool fine, string key, System.Drawing.Point position)
+        {
             Find<TextBlock>("LastKey").Text = (fine ? "Shift + " : "") + key;
-            var targets = Display.Select(displays, settings.Destination, Forms.Cursor.Position).ToList();
+            var targets = Display.Select(displays, settings.Destination, position).ToList();
             if (targets.Count == 0) ShowHud(null, "No controllable display for this shortcut.");
             foreach (var display in targets) AdjustOne(display, direction * (fine ? 1 : settings.Step));
         }

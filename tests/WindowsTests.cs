@@ -80,6 +80,7 @@ namespace FreeDisplay
             var defaults = new Settings();
             Check(defaults.FunctionKeys && defaults.ArrowKeys && defaults.MediaKeys &&
                 defaults.ArrowMode == Arrows.Vertical && defaults.Destination == Target.Pointer, "shortcut defaults");
+            CheckWheelInput();
             using (var main = Make(true))
             using (var other = Make(false))
             {
@@ -141,6 +142,85 @@ namespace FreeDisplay
                     ((TextBlock)panel.Window.FindName("LastKey")).Text == "Shift + Ctrl + Alt + Up", "keys, Shift, slider and input indicator");
                 var hud = new Hud();
                 Check(!hud.Window.ShowActivated && !hud.Window.IsHitTestVisible, "non-activating HUD");
+                await CheckScrollTargets(icon);
+            }
+        }
+
+        static void CheckWheelInput()
+        {
+            byte[] raw = new byte[48];
+            raw[29] = 4; // RI_MOUSE_WHEEL in x64 RAWINPUT
+            BitConverter.GetBytes((short)-120).CopyTo(raw, 30);
+            Check(TrayWheel.VerticalDelta(raw) == -120, "signed vertical wheel delta");
+            raw[29] = 8;
+            Check(TrayWheel.VerticalDelta(raw) == 0, "ignore horizontal scrolling");
+            raw[29] = 4;
+            raw[0] = 2;
+            Check(TrayWheel.VerticalDelta(raw) == 0 && TrayWheel.VerticalDelta(new byte[31]) == 0,
+                "ignore HID and truncated input");
+            var wheel = new WheelGesture();
+            Check(wheel.Add(30, false) == 0 && wheel.Add(60, false) == 0 && wheel.Add(30, false) == 1,
+                "high-resolution deltas combine into one notch");
+            Check(wheel.Add(-300, false) == -2 && wheel.Add(-60, false) == -1, "multi-notch scroll and remainder");
+            Check(wheel.Add(-90, false) == 0 && wheel.Add(120, false) == 1, "reversal clears partial movement");
+            Check(wheel.Add(80, false) == 0 && wheel.Add(40, true) == 0, "Shift starts a new fine adjustment");
+            wheel.Reset();
+            Check(wheel.Add(80, true) == 0, "leaving the icon discards a partial notch");
+            var point = new Point(-40, 120);
+            var window = (IntPtr)3;
+            bool fine;
+            wheel.Reset();
+            wheel.Defer(point, 120, true, 300);
+            wheel.Defer(point, 120, true, 301);
+            Check(wheel.Confirm(point, 310, out fine) == 2 && fine && wheel.Confirm(point, 312, out fine) == 0,
+                "motion followed by hover applies queued notches exactly once");
+            wheel.Defer(point, -120, false, 400);
+            Check(wheel.Confirm(Point.Empty, 402, out fine) == 0, "never apply queued input from a neighbouring icon");
+            wheel.Defer(point, -120, false, 500);
+            Check(wheel.Confirm(point, 602, out fine) == 0, "drop late hover confirmations");
+            Check(TrayWheel.IsCurrent(point, window, point, window) &&
+                !TrayWheel.IsCurrent(point, window, new Point(-41, 120), window) &&
+                !TrayWheel.IsCurrent(point, window, point, (IntPtr)7) &&
+                !TrayWheel.IsCurrent(point, IntPtr.Zero, point, IntPtr.Zero),
+                "ignore motion to a neighbour, covered icon and closed flyout");
+            using (var old = new StringReader("<Settings><Step>10</Step></Settings>"))
+            {
+                var settings = (Settings)new System.Xml.Serialization.XmlSerializer(typeof(Settings)).Deserialize(old);
+                Check(settings.ScrollTray && settings.Step == 10, "enable wheel on upgrade without changing saved step");
+            }
+        }
+
+        static async Task CheckScrollTargets(Icon icon)
+        {
+            var settings = new Settings { FunctionKeys=false, ArrowKeys=false, MediaKeys=false, ShowHud=false, Step=5 };
+            using (var panel = new Panel(settings, icon))
+            using (var menu = new TrayMenu(panel, icon))
+            using (var tray = new Forms.NotifyIcon { ContextMenuStrip = menu })
+            using (var wheel = new TrayWheel(tray, panel))
+            {
+                var left = Make(false);
+                var main = Make(true);
+                panel.Present(new[] { main, left });
+                Check(tray.Text.Contains("Scroll") && ((CheckBox)panel.Window.FindName("ScrollTray")).IsChecked == true,
+                    "tray tooltip and scroll preference");
+                panel.ScrollBrightness(2, false, new Point(-40, 120));
+                await left.Pending;
+                Check(left.Confirmed == 58 && main.Pending == null, "wheel uses event display and configured step");
+                settings.Destination = Target.All;
+                panel.ScrollBrightness(-1, true, Point.Empty);
+                await Task.WhenAll(left.Pending, main.Pending);
+                Check(main.Confirmed == 47 && left.Confirmed == 57 &&
+                    ((TextBlock)panel.Window.FindName("LastKey")).Text == "Shift + Wheel down",
+                    "precise scrolling on all displays and last input");
+                settings.Destination = Target.Primary;
+                panel.ScrollBrightness(15, false, Point.Empty);
+                await main.Pending;
+                Check(main.Confirmed == 100 && left.Confirmed == 57, "fast scroll stops at hardware maximum");
+                settings.ScrollTray = false;
+                var writes = ((Fake)main.Backlight).Writes;
+                panel.ScrollBrightness(-1, false, Point.Empty);
+                Check(main.Level == 100 && ((Fake)main.Backlight).Writes == writes,
+                    "disabled tray scrolling does not write");
             }
         }
 

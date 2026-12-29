@@ -7,7 +7,7 @@
 | Platform | Latest version | Requirements |
 | --- | --- | --- |
 | macOS | [**Download FreeDisplay 1.1.2 · ZIP**](https://github.com/teezyyoxo/FreeDisplay/releases/download/v1.1.2/FreeDisplay-1.1.2.zip) | macOS 14 or later |
-| Windows | [**Download 0.1.0 preview 2 · ZIP**](https://github.com/teezyyoxo/FreeDisplay/releases/download/windows-v0.1.0-preview.2/FreeDisplay-Windows-0.1.0-preview.2-x64.zip) · [SHA-256](https://github.com/teezyyoxo/FreeDisplay/releases/download/windows-v0.1.0-preview.2/FreeDisplay-Windows-0.1.0-preview.2-x64.zip.sha256) | Windows 10 or 11 x64, .NET Framework 4.8, DDC/CI monitor |
+| Windows | [**Download 0.2.0 preview 1 · ZIP**](https://github.com/teezyyoxo/FreeDisplay/releases/download/windows-v0.2.0-preview.1/FreeDisplay-Windows-0.2.0-preview.1-x64.zip) · [SHA-256](https://github.com/teezyyoxo/FreeDisplay/releases/download/windows-v0.2.0-preview.1/FreeDisplay-Windows-0.2.0-preview.1-x64.zip.sha256) | Windows 10 or 11 x64, .NET Framework 4.8, DDC/CI monitor |
 
 [All releases](https://github.com/teezyyoxo/FreeDisplay/releases) · [Installation](#installation) · [Screenshots](#screenshots) · [Report an issue](https://github.com/teezyyoxo/FreeDisplay/issues)
 
@@ -19,7 +19,7 @@
 </p>
 
 <p align="center">
-  <b>Adjust your external monitor from the keyboard, Mac menu bar or Windows system tray.</b><br>
+  <b>Adjust brightness with your keyboard, use the Mac menu bar or scroll over the Windows tray icon.</b><br>
   Free, open source and offline. No account or third-party runtime packages.
 </p>
 
@@ -35,7 +35,7 @@ Point at a monitor and use the brightness keys to change its actual backlight. E
 
 ### Windows preview
 
-<img src="docs/images/windows-tray-icon.png" width="20" alt="FreeDisplay system tray icon"> **Find FreeDisplay in the system tray.** Click the monitor icon for brightness sliders or right-click for quick settings. If the icon is hidden, open the **^** menu beside the clock.
+<img src="docs/images/windows-tray-icon.png" width="20" alt="FreeDisplay system tray icon"> **Hover over the monitor icon and scroll up to brighten or down to dim.** Hold **Shift** for 1% steps. If the icon is hidden, open **Show hidden icons** beside the clock first. Click the icon for sliders or right-click for quick settings.
 
 <table>
   <tr>
@@ -46,18 +46,18 @@ Point at a monitor and use the brightness keys to change its actual backlight. E
       <sub><b>On-screen indicator</b> · See the level without leaving your app.</sub>
     </td>
     <td align="center" valign="top" width="50%">
-      <img src="docs/images/windows-settings.png" alt="Windows settings with the last shortcut, display target, step size and sign-in switch" width="360"><br>
-      <sub><b>Settings</b> · Check the last shortcut and change the step size or target.</sub>
+      <img src="docs/images/windows-settings.png" alt="Windows settings showing Shift + Wheel down as the last shortcut and Scroll over tray icon enabled" width="360"><br>
+      <sub><b>Settings</b> · Check the last wheel or key input and toggle tray scrolling.</sub>
     </td>
   </tr>
   <tr>
     <td align="center" valign="top" width="50%">
       <img src="docs/images/windows-tray-display.png" alt="FreeDisplay tray menu with the Control display submenu open and Under pointer selected" width="417"><br>
-      <sub><b>Control display</b> · Choose which monitors respond to the keyboard.</sub>
+      <sub><b>Control display</b> · Choose which monitors respond to keys and scrolling.</sub>
     </td>
     <td align="center" valign="top" width="50%">
       <img src="docs/images/windows-tray-step.png" alt="FreeDisplay tray menu with the Step per press submenu open and 6.25% selected" width="340"><br>
-      <sub><b>Step per press</b> · Choose a step from 1% to 20%.</sub>
+      <sub><b>Step per press</b> · Choose 1% to 20% per key press or wheel notch.</sub>
     </td>
   </tr>
 </table>
@@ -104,9 +104,11 @@ The two menu screenshots show the v1.0.1 interface. The brightness features belo
 
 ### Windows brightness
 
+- **Tray scrolling** is on by default in [0.2.0 preview 1](https://github.com/teezyyoxo/FreeDisplay/releases/tag/windows-v0.2.0-preview.1). Each wheel notch over the icon uses the same step as the keyboard (6.25% by default). Hold **Shift** for 1% steps or turn scrolling off in **Settings → Scroll over tray icon**.
+- Right-click the icon to choose **Control display** and **Step per press**. With **Under pointer**, scrolling adjusts the monitor showing the tray.
 - **F1** or **Ctrl+Alt+↓** dims the monitor under the pointer. **F2** or **Ctrl+Alt+↑** brightens it. Hold **Shift** for one percentage point. Plain arrows are always free.
 - Switch off **Function keys** to keep Help and Rename. Turn **Dedicated brightness keys** on for keyboards that send display brightness media commands.
-- Change the target to primary, secondary or all controllable displays. Choose the step, toggle the on-screen indicator or start at sign-in.
+- You can also target the primary, secondary or all controllable displays. In Settings, you can toggle the on-screen indicator or start at sign-in.
 - The Windows preview uses the monitor’s hardware range, with DDC/CI readback and refresh on display changes and resume. See the [Windows guide](Windows/README.md) for MX Keys setup and limitations.
 
 ### macOS brightness
@@ -148,9 +150,9 @@ The two menu screenshots show the v1.0.1 interface. The brightness features belo
 
 ### Windows
 
-Extract the [portable ZIP](https://github.com/teezyyoxo/FreeDisplay/releases/download/windows-v0.1.0-preview.2/FreeDisplay-Windows-0.1.0-preview.2-x64.zip) to a permanent folder and open **FreeDisplay.exe**. The preview is unsigned. Quit the previous version before replacing it. See the [Windows guide](Windows/README.md) for keyboard setup and troubleshooting.
+Extract the [portable ZIP](https://github.com/teezyyoxo/FreeDisplay/releases/download/windows-v0.2.0-preview.1/FreeDisplay-Windows-0.2.0-preview.1-x64.zip) to a permanent folder and open **FreeDisplay.exe**. The preview is unsigned. Quit the previous version before replacing it. See the [Windows guide](Windows/README.md) for keyboard setup and troubleshooting.
 
-To build from source, check out the [Windows preview tag](https://github.com/teezyyoxo/FreeDisplay/tree/windows-v0.1.0-preview.2) and run the following in PowerShell from the checkout root. This uses the .NET Framework tools included with Windows, tests against simulated monitors and runs a read-only probe.
+Build this branch for the latest changes, or check out the [published Windows preview](https://github.com/teezyyoxo/FreeDisplay/tree/windows-v0.2.0-preview.1) to reproduce the download. Run the following in PowerShell from the checkout root. This uses the .NET Framework tools included with Windows, tests against simulated monitors and runs a read-only probe.
 
 ```powershell
 .\build.ps1 -Test -Probe

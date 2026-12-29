@@ -135,7 +135,7 @@
                             <DockPanel Style="{StaticResource Row}">
                                 <TextBlock VerticalAlignment="Center">Last shortcut</TextBlock>
                                 <TextBlock x:Name="LastKey" DockPanel.Dock="Right" VerticalAlignment="Center" FontSize="13"
-                                           Foreground="{StaticResource Muted}">Press a brightness key</TextBlock>
+                                           Foreground="{StaticResource Muted}">Use a key or scroll</TextBlock>
                             </DockPanel>
                             <DockPanel Style="{StaticResource Row}">
                                 <TextBlock VerticalAlignment="Center">Control</TextBlock>
@@ -144,6 +144,10 @@
                             <DockPanel Style="{StaticResource Row}">
                                 <TextBlock VerticalAlignment="Center">Step per press</TextBlock>
                                 <Button x:Name="Step" DockPanel.Dock="Right" Foreground="#91DCFF"/>
+                            </DockPanel>
+                            <DockPanel Style="{StaticResource Row}">
+                                <TextBlock VerticalAlignment="Center" ToolTip="Scroll up to brighten or down to dim. Hold Shift for 1% steps.">Scroll over tray icon</TextBlock>
+                                <CheckBox x:Name="ScrollTray" DockPanel.Dock="Right" AutomationProperties.Name="Scroll over tray icon to adjust brightness"/>
                             </DockPanel>
                             <DockPanel Style="{StaticResource Row}">
                                 <TextBlock VerticalAlignment="Center">Show brightness on screen</TextBlock>

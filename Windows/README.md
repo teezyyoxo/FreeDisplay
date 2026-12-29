@@ -1,30 +1,35 @@
 # FreeDisplay for Windows
 
-Portable preview for Windows 10 and 11 x64 with .NET Framework 4.8 and an external DDC/CI monitor.
+Portable 0.2.0 preview 1 for Windows 10 and 11 x64 with .NET Framework 4.8 and an external DDC/CI monitor.
 
 ## Get started
 
 1. Enable DDC/CI in the monitor’s own menu. Quit other brightness utilities while testing to avoid duplicate adjustments.
 2. Extract the ZIP to a folder you want to keep. Open **FreeDisplay.exe**. This preview is unsigned, so Windows may show a publisher warning. Only run files from a source you trust.
-3. Point at a monitor and press a shortcut. Click the monitor icon in the tray to reopen the panel. **×** hides it and **Quit** releases the keys.
+3. Scroll over the FreeDisplay tray icon or point at a monitor and press a shortcut. Click the icon to reopen the panel. **×** hides it and **Quit** releases the keys.
 
 | Dim | Brighten | What it does |
 | --- | --- | --- |
+| Scroll down | Scroll up | Adjusts brightness while hovering over the tray icon |
 | F1 | F2 | Replaces Help and Rename while enabled |
 | Ctrl+Alt+↓ | Ctrl+Alt+↑ | Leaves plain arrows available for navigation |
 | Display brightness down | Display brightness up | Uses dedicated HID screen brightness commands |
 
-Hold **Shift** with either shortcut pair for 1% steps. The default step is 6.25%, matching the Mac app’s 16 steps. The monitor may round to the nearest hardware level.
+Hold **Shift** while scrolling or pressing a shortcut for 1% steps. The default step is 6.25%, matching the Mac app’s 16 steps. The monitor may round to the nearest hardware level.
 
 **Settings** shows the last shortcut FreeDisplay received. Choose the display under the pointer, primary, secondary or all displays. Secondary includes every non-primary display. Mirrored outputs share a desktop area, so a pointer shortcut adjusts every responsive monitor in that area. The sliders work individually.
 
 ## System tray
 
-<img src="https://raw.githubusercontent.com/teezyyoxo/FreeDisplay/windows-v0.1.0-preview.2/docs/images/windows-tray-icon.png" alt="FreeDisplay tray icon" width="20"> Look for this monitor icon by the clock or under **Show hidden icons**. Click it to open the panel. Right-click it for **Control display**, **Step per press**, **Refresh displays**, **Settings** and **Quit FreeDisplay**.
+**Tray scrolling is on by default.** Right-click the icon to change **Control display** and **Step per press** for both the wheel and keyboard. With **Under pointer**, scrolling adjusts the monitor showing the tray. On high-resolution wheels, small movements add up to a full notch.
 
-<img src="https://raw.githubusercontent.com/teezyyoxo/FreeDisplay/windows-v0.1.0-preview.2/docs/images/windows-panel.png" width="320" alt="FreeDisplay brightness controls"> <img src="https://raw.githubusercontent.com/teezyyoxo/FreeDisplay/windows-v0.1.0-preview.2/docs/images/windows-tray-display.png" width="417" alt="Tray menu with the display submenu open">
+The wheel works when the pointer is over the icon and its menu is closed. **Settings → Scroll over tray icon** switches it off independently of the keyboard. Horizontal scrolling is ignored. **Last shortcut** shows the most recent wheel or key adjustment.
 
-<img src="https://raw.githubusercontent.com/teezyyoxo/FreeDisplay/windows-v0.1.0-preview.2/docs/images/windows-tray-step.png" width="340" alt="Tray menu and brightness steps">
+<img src="https://raw.githubusercontent.com/teezyyoxo/FreeDisplay/windows-v0.2.0-preview.1/docs/images/windows-tray-icon.png" alt="FreeDisplay tray icon" width="20"> Look for this monitor icon by the clock or under **Show hidden icons**. Click it to open the panel. Right-click it for **Control display**, **Step per press**, **Refresh displays**, **Settings** and **Quit FreeDisplay**.
+
+<img src="https://raw.githubusercontent.com/teezyyoxo/FreeDisplay/windows-v0.2.0-preview.1/docs/images/windows-panel.png" width="320" alt="FreeDisplay brightness controls"> <img src="https://raw.githubusercontent.com/teezyyoxo/FreeDisplay/windows-v0.2.0-preview.1/docs/images/windows-tray-display.png" width="417" alt="Tray menu with the display submenu open">
+
+<img src="https://raw.githubusercontent.com/teezyyoxo/FreeDisplay/windows-v0.2.0-preview.1/docs/images/windows-tray-step.png" width="340" alt="Tray menu and brightness steps">
 
 ## Logitech MX Keys
 
@@ -42,7 +47,7 @@ Try the sun keys and check **Settings → Last shortcut**. A dedicated brightnes
 
 ## Privacy and removal
 
-The app works offline. It registers only enabled shortcuts and listens for display brightness commands on HID Consumer Control devices. The last shortcut stays in memory. Settings live in `%LOCALAPPDATA%\FreeDisplay\settings.xml`. **Start at sign-in** is off by default and uses the current user’s Run key. Turn it off before moving or removing the app. To uninstall, quit and delete the extracted folder and optional settings file.
+The app works offline. It registers only enabled shortcuts and listens for display brightness commands on HID Consumer Control devices. When enabled, mouse input is registered on tray-icon hover and released on leaving the icon or opening its menu. The last shortcut stays in memory. Settings live in `%LOCALAPPDATA%\FreeDisplay\settings.xml`. **Start at sign-in** is off by default and uses the current user’s Run key. Turn it off before moving or removing the app. To uninstall, quit and delete the extracted folder and optional settings file.
 
 ## Project
 

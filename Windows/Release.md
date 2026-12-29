@@ -1,8 +1,14 @@
-**Right-click the FreeDisplay icon to change your brightness shortcuts’ target and step size.** You can also refresh displays, open Settings or quit directly from the tray. Left-click still opens the sliders.
+**Scroll over the FreeDisplay tray icon to change brightness without opening the panel.** Scroll up to brighten or down to dim. Hold **Shift** for 1% steps.
 
-[**Download the portable Windows ZIP**](https://github.com/teezyyoxo/FreeDisplay/releases/download/windows-v0.1.0-preview.2/FreeDisplay-Windows-0.1.0-preview.2-x64.zip) · [SHA-256](https://github.com/teezyyoxo/FreeDisplay/releases/download/windows-v0.1.0-preview.2/FreeDisplay-Windows-0.1.0-preview.2-x64.zip.sha256)
+[**Download the portable Windows ZIP**](https://github.com/teezyyoxo/FreeDisplay/releases/download/windows-v0.2.0-preview.1/FreeDisplay-Windows-0.2.0-preview.1-x64.zip) · [SHA-256](https://github.com/teezyyoxo/FreeDisplay/releases/download/windows-v0.2.0-preview.1/FreeDisplay-Windows-0.2.0-preview.1-x64.zip.sha256)
 
 Requires Windows 10 or 11 x64, .NET Framework 4.8 and a DDC/CI external monitor. This preview is unsigned.
+
+### What’s new
+
+- Tray scrolling is on by default. Hover over the icon with its menu closed. On high-resolution wheels, small movements add up to a full notch.
+- The wheel and keyboard share **Control display** and **Step per press**. Each notch changes brightness by 6.25% by default. With **Under pointer**, scrolling adjusts the monitor showing the tray.
+- **Settings → Last shortcut** shows the most recent wheel or key input. Turn off **Scroll over tray icon** in Settings to keep just the keyboard shortcuts and sliders.
 
 ### Getting started
 
@@ -12,16 +18,16 @@ Requires Windows 10 or 11 x64, .NET Framework 4.8 and a DDC/CI external monitor.
 
 ### System tray
 
-<img src="https://raw.githubusercontent.com/teezyyoxo/FreeDisplay/windows-v0.1.0-preview.2/docs/images/windows-tray-icon.png" width="20" alt="FreeDisplay system tray icon"> Look for this monitor icon near the clock. If Windows hides it, open **Show hidden icons**. The new submenus mark your current choices with a check.
+<img src="https://raw.githubusercontent.com/teezyyoxo/FreeDisplay/windows-v0.2.0-preview.1/docs/images/windows-tray-icon.png" width="20" alt="FreeDisplay system tray icon"> Look for this monitor icon near the clock. If Windows hides it, open **Show hidden icons** first. Scroll directly over the monitor icon, click for sliders or right-click to change the target and step size.
 
 <table>
   <tr>
     <td align="center" valign="top" width="50%">
-      <img src="https://raw.githubusercontent.com/teezyyoxo/FreeDisplay/windows-v0.1.0-preview.2/docs/images/windows-tray-display.png" width="417" alt="Tray menu with the Control display submenu open"><br>
+      <img src="https://raw.githubusercontent.com/teezyyoxo/FreeDisplay/windows-v0.2.0-preview.1/docs/images/windows-tray-display.png" width="417" alt="Tray menu with the Control display submenu open"><br>
       <b>Control display</b>
     </td>
     <td align="center" valign="top" width="50%">
-      <img src="https://raw.githubusercontent.com/teezyyoxo/FreeDisplay/windows-v0.1.0-preview.2/docs/images/windows-tray-step.png" width="340" alt="Tray menu with the Step per press submenu open"><br>
+      <img src="https://raw.githubusercontent.com/teezyyoxo/FreeDisplay/windows-v0.2.0-preview.1/docs/images/windows-tray-step.png" width="340" alt="Tray menu with the Step per press submenu open"><br>
       <b>Step per press</b>
     </td>
   </tr>
@@ -32,13 +38,14 @@ Requires Windows 10 or 11 x64, .NET Framework 4.8 and a DDC/CI external monitor.
 <table>
   <tr>
     <td align="center" valign="top" width="50%">
-      <img src="https://raw.githubusercontent.com/teezyyoxo/FreeDisplay/windows-v0.1.0-preview.2/docs/images/windows-panel.png" width="340" alt="FreeDisplay brightness slider and shortcuts"><br><br>
-      <img src="https://raw.githubusercontent.com/teezyyoxo/FreeDisplay/windows-v0.1.0-preview.2/docs/images/windows-hud.png" width="265" alt="On-screen brightness indicator">
+      <img src="https://raw.githubusercontent.com/teezyyoxo/FreeDisplay/windows-v0.2.0-preview.1/docs/images/windows-panel.png" width="340" alt="FreeDisplay brightness slider and shortcuts"><br><br>
+      <img src="https://raw.githubusercontent.com/teezyyoxo/FreeDisplay/windows-v0.2.0-preview.1/docs/images/windows-hud.png" width="265" alt="On-screen brightness indicator">
     </td>
     <td align="center" valign="top" width="50%">
-      <img src="https://raw.githubusercontent.com/teezyyoxo/FreeDisplay/windows-v0.1.0-preview.2/docs/images/windows-settings.png" width="340" alt="Expanded FreeDisplay settings panel">
+      <img src="https://raw.githubusercontent.com/teezyyoxo/FreeDisplay/windows-v0.2.0-preview.1/docs/images/windows-settings.png" width="340" alt="Windows settings showing Shift + Wheel down and the Scroll over tray icon toggle"><br>
+      <b>Tray scrolling in Settings</b>
     </td>
   </tr>
 </table>
 
-[Windows guide and MX Keys setup](https://github.com/teezyyoxo/FreeDisplay/blob/windows-v0.1.0-preview.2/Windows/README.md) · [Report an issue](https://github.com/teezyyoxo/FreeDisplay/issues)
+[Windows guide and MX Keys setup](https://github.com/teezyyoxo/FreeDisplay/blob/windows-v0.2.0-preview.1/Windows/README.md) · [Report an issue](https://github.com/teezyyoxo/FreeDisplay/issues)
