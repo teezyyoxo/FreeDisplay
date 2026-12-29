@@ -4,6 +4,13 @@ All notable changes to FreeDisplay are documented here.
 
 ---
 
+## Windows 0.2.0 preview 6
+
+[Windows build `hf4tvfgm`](https://github.com/teezyyoxo/FreeDisplay/releases/tag/windows-v0.2.0-preview.6) · December 29, 2026
+
+- Redraw the FreeDisplay header logo and the icon beside each monitor name as vectors. Center the outline and stand together, including when a monitor is reconnecting.
+- Check the rendered icons at 100%, 125%, 150%, 175% and 200% display scaling.
+
 ## Windows 0.2.0 preview 5
 
 [Windows build `l8ayyypa`](https://github.com/teezyyoxo/FreeDisplay/releases/tag/windows-v0.2.0-preview.5) · December 29, 2026
