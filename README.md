@@ -7,7 +7,7 @@
 | Platform | Latest version | Requirements |
 | --- | --- | --- |
 | macOS | [**Download FreeDisplay 1.1.2 · ZIP**](https://github.com/teezyyoxo/FreeDisplay/releases/download/v1.1.2/FreeDisplay-1.1.2.zip) | macOS 14 or later |
-| Windows | [**Download 0.2.0 preview 5 · ZIP**](https://github.com/teezyyoxo/FreeDisplay/releases/download/windows-v0.2.0-preview.5/FreeDisplay-Windows-0.2.0-preview.5-x64.zip) · [SHA-256](https://github.com/teezyyoxo/FreeDisplay/releases/download/windows-v0.2.0-preview.5/FreeDisplay-Windows-0.2.0-preview.5-x64.zip.sha256) | Windows 10 or 11 x64, .NET Framework 4.8, DDC/CI monitor |
+| Windows | [**Download 0.2.0 preview 6 · ZIP**](https://github.com/teezyyoxo/FreeDisplay/releases/download/windows-v0.2.0-preview.6/FreeDisplay-Windows-0.2.0-preview.6-x64.zip) · [SHA-256](https://github.com/teezyyoxo/FreeDisplay/releases/download/windows-v0.2.0-preview.6/FreeDisplay-Windows-0.2.0-preview.6-x64.zip.sha256) | Windows 10 or 11 x64, .NET Framework 4.8, DDC/CI monitor |
 
 [All releases](https://github.com/teezyyoxo/FreeDisplay/releases) · [Installation](#installation) · [Screenshots](#screenshots) · [Report an issue](https://github.com/teezyyoxo/FreeDisplay/issues)
 
@@ -35,11 +35,13 @@ Point at a monitor and use the brightness keys to change its actual backlight. E
 
 ### Windows preview
 
-[**New in 0.2.0 preview 5**](https://github.com/teezyyoxo/FreeDisplay/releases/tag/windows-v0.2.0-preview.5) · After FreeDisplay updates and restarts, a Windows notification shows the new version and build ID. Click it to see what changed in that release. If you missed it, open **Settings → Release notes**.
+[**New in 0.2.0 preview 6**](https://github.com/teezyyoxo/FreeDisplay/releases/tag/windows-v0.2.0-preview.6) · The monitor icons in the FreeDisplay header and beside each display now use centered vector artwork. Both stay centered as you change Windows display scaling.
+
+After FreeDisplay updates and restarts, a Windows notification shows the new version and build ID. Click it to see what changed in that release. If you missed it, open **Settings → Release notes**.
 
 <img src="docs/images/windows-updates.png" width="360" alt="Windows update schedule, Check now, version, build ID and Release notes link">
 
-**Already on preview 4?** Leave FreeDisplay running or choose **Settings → Check now** and close the panel. Updates keep your preferences, tray icon and sign-in setting. On preview 3 or earlier, quit FreeDisplay and extract the new ZIP into the same folder once.
+**On preview 4 or later?** Leave FreeDisplay running or choose **Settings → Check now** and close the panel. Updates keep your preferences, tray icon and sign-in setting. On preview 3 or earlier, quit FreeDisplay and extract the new ZIP into the same folder once.
 
 #### Tray controls
 
@@ -50,7 +52,7 @@ Point at a monitor and use the brightness keys to change its actual backlight. E
 <table>
   <tr>
     <td align="center" valign="top" width="50%">
-      <img src="docs/images/windows-panel.png" width="350" alt="Brightness panel with Logitech and Apple sun keys enabled"><br>
+      <img src="docs/images/windows-panel.png" width="350" alt="Centered monitor icons in the FreeDisplay header and on the G32QC A brightness card"><br>
       <sub><b>MX Keys</b> · Use the sun keys without holding Fn.</sub><br><br>
       <img src="docs/images/windows-reconnect.png" width="350" alt="G32QC A monitor unavailable with Reconnecting status in place of the slider"><br>
       <sub><b>Automatic reconnect</b> · The slider returns when the monitor responds.</sub>
@@ -164,9 +166,9 @@ The two menu screenshots show the v1.0.1 interface. The brightness features belo
 
 ### Windows
 
-Extract the [portable ZIP](https://github.com/teezyyoxo/FreeDisplay/releases/download/windows-v0.2.0-preview.5/FreeDisplay-Windows-0.2.0-preview.5-x64.zip) to a permanent folder and open **FreeDisplay.exe**. The preview is unsigned. Quit the previous version before replacing it. See the [Windows guide](Windows/README.md) for keyboard setup and troubleshooting.
+Extract the [portable ZIP](https://github.com/teezyyoxo/FreeDisplay/releases/download/windows-v0.2.0-preview.6/FreeDisplay-Windows-0.2.0-preview.6-x64.zip) to a permanent folder and open **FreeDisplay.exe**. The preview is unsigned. Quit the previous version before replacing it. See the [Windows guide](Windows/README.md) for keyboard setup and troubleshooting.
 
-Build this branch for the latest changes, or check out the [Windows preview source](https://github.com/teezyyoxo/FreeDisplay/tree/windows-v0.2.0-preview.5). Each build gets a new eight-character ID made of lowercase letters and digits. The [changelog](CHANGELOG.md) records the published build. Run the following in PowerShell from the checkout root to test simulated monitors, installation and rollback, then run a read-only monitor probe.
+Build this branch for the latest changes, or check out the [Windows preview source](https://github.com/teezyyoxo/FreeDisplay/tree/windows-v0.2.0-preview.6). Each build gets a new eight-character ID made of lowercase letters and digits. The [changelog](CHANGELOG.md) records the published build. Run the following in PowerShell from the checkout root to test simulated monitors, installation and rollback, then run a read-only monitor probe.
 
 ```powershell
 .\build.ps1 -Test -Probe

@@ -53,8 +53,9 @@ namespace FreeDisplay
             source = HwndSource.FromHwnd(hwnd);
             source.AddHook(Message);
             keys = new BrightnessKeys(source, Adjust);
-            Find<Image>("Logo").Source = Imaging.CreateBitmapSourceFromHIcon(icon.Handle,
+            Window.Icon = Imaging.CreateBitmapSourceFromHIcon(icon.Handle,
                 Int32Rect.Empty, BitmapSizeOptions.FromEmptyOptions());
+            Find<Image>("Logo").Source = Views.Logo;
             Find<Button>("Close").Click += delegate { Window.Hide(); };
             Find<Button>("Quit").Click += delegate { Application.Current.Shutdown(); };
             Find<Button>("Refresh").Click += delegate { Refresh(false); };

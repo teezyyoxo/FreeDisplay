@@ -129,7 +129,18 @@
         <ScrollViewer x:Name="Scroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
             <StackPanel>
                 <DockPanel Margin="3,0,0,5">
-                    <Image x:Name="Logo" Height="28" Width="28" Margin="0,0,9,0"/>
+                    <Border x:Name="LogoTile" Height="28" Width="28" Margin="0,0,9,0" CornerRadius="6"
+                            VerticalAlignment="Center" UseLayoutRounding="False">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                <GradientStop Color="#100E44" Offset="0"/>
+                                <GradientStop Color="#164B91" Offset="0.5"/>
+                                <GradientStop Color="#00897C" Offset="1"/>
+                            </LinearGradientBrush>
+                        </Border.Background>
+                        <Image x:Name="Logo" Width="18" Height="14" Stretch="Fill"
+                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
                     <TextBlock FontSize="19" FontWeight="SemiBold" VerticalAlignment="Center">FreeDisplay</TextBlock>
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                         <Button x:Name="Refresh" Style="{StaticResource Icon}" Content="&#xE72C;" ToolTip="Refresh displays and shortcuts" AutomationProperties.Name="Refresh displays and shortcuts"/>

@@ -15,6 +15,28 @@ namespace FreeDisplay
 {
     internal static class Views
     {
+        internal static readonly DrawingImage Logo = MonitorGlyph(true);
+        static readonly DrawingImage Monitor = MonitorGlyph(false);
+
+        // The full silhouette, including the stand, fills a 20 by 16 drawing.
+        // Center these bounds in each tile independently of font metrics or icon padding.
+        static DrawingImage MonitorGlyph(bool logo)
+        {
+            var ink = new SolidColorBrush(logo ? Color.FromRgb(218, 243, 255) : Color.FromRgb(154, 227, 255));
+            Brush glass = logo ? new LinearGradientBrush(Color.FromRgb(46, 82, 171),
+                Color.FromRgb(23, 177, 165), 45) : null;
+            var drawing = new DrawingGroup();
+            using (var dc = drawing.Open())
+            {
+                dc.DrawRoundedRectangle(glass, new Pen(ink, 1.5), new Rect(.75, .75, 18.5, 11), 1.25, 1.25);
+                dc.DrawRectangle(ink, null, new Rect(9.25, 12, 1.5, 3));
+                dc.DrawRoundedRectangle(ink, null, new Rect(6, 14.5, 8, 1.5), .75, .75);
+            }
+            var image = new DrawingImage(drawing);
+            image.Freeze();
+            return image;
+        }
+
         internal static T Load<T>(string name) where T : FrameworkElement
         {
             using (var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream(name + ".xaml"))
@@ -30,6 +52,7 @@ namespace FreeDisplay
         internal static Border Card(Display display)
         {
             var card = Load<Border>("DisplayCard");
+            ((Image)card.FindName("Monitor")).Source = Monitor;
             var level = (Slider)card.FindName("Level");
             var percent = (TextBlock)card.FindName("Percent");
             var error = (TextBlock)card.FindName("Error");

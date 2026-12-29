@@ -10,8 +10,10 @@
     </Border.Background>
     <StackPanel>
         <DockPanel>
-            <Border Background="#2C5877" Width="38" Height="38" CornerRadius="11" Margin="0,0,11,0">
-                <TextBlock FontFamily="Segoe MDL2 Assets" FontSize="21" Foreground="#9AE3FF" HorizontalAlignment="Center" VerticalAlignment="Center">&#xE7F4;</TextBlock>
+            <Border x:Name="MonitorTile" Background="#2C5877" Width="38" Height="38" CornerRadius="11"
+                    Margin="0,0,11,0" VerticalAlignment="Center" UseLayoutRounding="False">
+                <Image x:Name="Monitor" Width="20" Height="16" Stretch="Fill"
+                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
             </Border>
             <TextBlock x:Name="Percent" DockPanel.Dock="Right" Margin="8,0,0,0" VerticalAlignment="Center" FontSize="27" FontWeight="SemiBold"/>
             <StackPanel VerticalAlignment="Center">

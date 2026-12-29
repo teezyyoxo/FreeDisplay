@@ -148,6 +148,8 @@ namespace FreeDisplay
                     "   ·   Build " + BuildInfo.Id, "show the embedded version and lowercase alphanumeric build ID in Settings");
                 var cards = (StackPanel)panel.Window.FindName("Cards");
                 var card = (Border)cards.Children[0];
+                CheckMonitorGlyph((Border)panel.Window.FindName("LogoTile"), "header");
+                CheckMonitorGlyph((Border)card.FindName("MonitorTile"), "display card");
                 var slider = (Slider)card.FindName("Level");
                 Check(slider.Value == 48 && ((Fake)display.Backlight).Writes == 0 && options != null, "panel opens without writing");
                 slider.Value = 65;
@@ -165,6 +167,42 @@ namespace FreeDisplay
                 await CheckPowerChanges(icon);
                 await CheckOverlappingScans(icon);
                 await CheckScanDuringAdjustment(icon);
+            }
+        }
+
+        static void CheckMonitorGlyph(Border tile, string label)
+        {
+            var image = (System.Windows.Controls.Image)tile.Child;
+            var source = image.Source as DrawingImage;
+            Check(source != null && source.IsFrozen && source.Drawing.Bounds == new Rect(0, 0, 20, 16),
+                label + " uses the complete vector outline and stand");
+            foreach (int dpi in new[] { 96, 120, 144, 168, 192 })
+            {
+                double side = tile.ActualWidth * dpi / 96;
+                int size = (int)Math.Ceiling(side);
+                var visual = new DrawingVisual();
+                using (var dc = visual.RenderOpen())
+                    dc.DrawRectangle(new VisualBrush(tile), null, new Rect(0, 0, tile.ActualWidth, tile.ActualHeight));
+                var bitmap = new RenderTargetBitmap(size, size, dpi, dpi, PixelFormats.Pbgra32);
+                bitmap.Render(visual);
+                var pixels = new byte[size * size * 4];
+                bitmap.CopyPixels(pixels, size * 4, 0);
+                int left = size, top = size, right = -1, bottom = -1;
+                for (int y = 0; y < size; y++)
+                for (int x = 0; x < size; x++)
+                {
+                    int i = (y * size + x) * 4;
+                    // Only the light outline and stand pass the red threshold.
+                    if (pixels[i + 2] < 100) continue;
+                    left = Math.Min(left, x);
+                    top = Math.Min(top, y);
+                    right = Math.Max(right, x);
+                    bottom = Math.Max(bottom, y);
+                }
+                Check(right > left && bottom > top && Math.Abs(left + right + 1 - side) <= 1 &&
+                    Math.Abs(top + bottom + 1 - side) <= 1,
+                    label + " glyph centered to half a pixel at " + dpi + " DPI (" +
+                    left + "," + top + " to " + right + "," + bottom + " in " + side + ")");
             }
         }
 

@@ -9,8 +9,8 @@ using Forms = System.Windows.Forms;
 [assembly: AssemblyProduct("FreeDisplay for Windows")]
 [assembly: AssemblyDescription("Hardware brightness controls for external monitors")]
 [assembly: AssemblyVersion("0.2.0.0")]
-[assembly: AssemblyFileVersion("0.2.0.5")]
-[assembly: AssemblyInformationalVersion("0.2.0-preview.5"
+[assembly: AssemblyFileVersion("0.2.0.6")]
+[assembly: AssemblyInformationalVersion("0.2.0-preview.6"
 #if LOCAL_PREVIEW
     + "-dev"
 #endif
