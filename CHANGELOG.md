@@ -6,6 +6,8 @@ All notable changes to FreeDisplay are documented here.
 
 ## Windows 0.2.0 preview 3
 
+[Windows build `KG8AMZ5F`](https://github.com/teezyyoxo/FreeDisplay/releases/tag/windows-v0.2.0-preview.3) · December 29, 2026
+
 - Fix wheel scrolling across the full tray icon when Explorer misses a pointer movement. Ignore the **Show hidden icons** arrow.
 - Enlarge the tray icons and use a centered white monitor outline by default. Choose a sun, a half-lit circle or a color monitor in **Settings → Tray icon**. Each preview applies immediately.
 - Center the text, checkmarks and arrows vertically in the tray menu and its submenus.

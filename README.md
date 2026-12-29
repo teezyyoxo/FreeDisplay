@@ -50,7 +50,7 @@ Point at a monitor and use the brightness keys to change its actual backlight. E
       <sub><b>Automatic reconnect</b> · The slider returns when the monitor responds.</sub>
     </td>
     <td align="center" valign="top" width="50%">
-      <img src="docs/images/windows-settings.png" width="350" alt="Settings showing a Shift and wheel adjustment, four tray icons, version and example build ID"><br>
+      <img src="docs/images/windows-settings.png" width="350" alt="Settings showing a Shift and wheel adjustment, four tray icons and the published preview 3 build ID"><br>
       <sub><b>Settings</b> · Preview icons, check the last shortcut and find your build ID.</sub><br><br>
       <img src="docs/images/windows-hud.png" width="284" alt="G32QC A on-screen brightness indicator at 48 percent"><br>
       <sub><b>On-screen indicator</b> · See the level without opening the panel.</sub>
