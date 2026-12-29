@@ -9,10 +9,41 @@ $output = Join-Path $PSScriptRoot 'build\windows'
 $release = Join-Path $PSScriptRoot 'apps\Windows'
 New-Item -ItemType Directory -Force -Path $output, $release | Out-Null
 
-# Package the original macOS art at native resolutions as a PNG-backed ICO.
+# .NET Framework's Icon.ToBitmap reads small PNG-backed frames as raw pixels.
+# Use 32-bit DIBs for the tray and menus, keeping larger shell frames compressed.
+Add-Type -AssemblyName System.Drawing
+function Get-FreeDisplayIconFrame([string]$path, [int]$size) {
+    if ($size -gt 64) { return ,([IO.File]::ReadAllBytes($path)) }
+    $bitmap = [Drawing.Bitmap]::new($path)
+    $memory = [IO.MemoryStream]::new()
+    $frame = [IO.BinaryWriter]::new($memory)
+    try {
+        $frame.Write([int]40)
+        $frame.Write($size)
+        $frame.Write([int](2 * $size)) # Height includes the AND mask.
+        $frame.Write([uint16]1)
+        $frame.Write([uint16]32)
+        $frame.Write([byte[]]::new(24))
+        for ($y = $size - 1; $y -ge 0; $y--) {
+            for ($x = 0; $x -lt $size; $x++) {
+                $frame.Write($bitmap.GetPixel($x, $y).ToArgb())
+            }
+        }
+        $frame.Write([byte[]]::new(4 * [Math]::Ceiling($size / 32) * $size))
+        return ,($memory.ToArray())
+    } finally {
+        $frame.Dispose()
+        $bitmap.Dispose()
+    }
+}
+
 $icon = Join-Path $output 'FreeDisplay.ico'
 $assets = Join-Path $PSScriptRoot 'FreeDisplay\Assets.xcassets\AppIcon.appiconset'
 $sizes = @(16, 32, 64, 128, 256)
+$frames = @{}
+foreach ($size in $sizes) {
+    $frames[$size] = Get-FreeDisplayIconFrame "$assets\icon_$size.png" $size
+}
 $writer = [IO.BinaryWriter]::new([IO.File]::Create($icon))
 try {
     $writer.Write([uint16]0)
@@ -20,7 +51,7 @@ try {
     $writer.Write([uint16]$sizes.Count)
     $offset = 6 + 16 * $sizes.Count
     foreach ($size in $sizes) {
-        $length = (Get-Item -LiteralPath "$assets\icon_$size.png").Length
+        $length = $frames[$size].Length
         $writer.Write([byte]($size % 256))
         $writer.Write([byte]($size % 256))
         $writer.Write([uint16]0)
@@ -30,7 +61,7 @@ try {
         $writer.Write([int]$offset)
         $offset += $length
     }
-    foreach ($size in $sizes) { $writer.Write([IO.File]::ReadAllBytes("$assets\icon_$size.png")) }
+    foreach ($size in $sizes) { $writer.Write($frames[$size]) }
 } finally { $writer.Dispose() }
 
 Push-Location -LiteralPath $PSScriptRoot

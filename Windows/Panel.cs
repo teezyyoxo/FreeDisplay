@@ -15,7 +15,10 @@ namespace FreeDisplay
 {
     internal sealed class Panel : IDisposable
     {
-        static readonly string[] Targets = { "Under pointer", "Primary display", "Secondary displays", "All displays" };
+        internal static readonly string[] Targets = { "Under pointer", "Primary display", "Secondary displays", "All displays" };
+        internal static readonly string[] Steps = Brightness.Steps.Select(s => s + "%").ToArray();
+        internal int TargetIndex { get { return (int)settings.Destination; } }
+        internal int StepIndex { get { return Array.IndexOf(Brightness.Steps, settings.Step); } }
         readonly Settings settings;
         internal readonly Window Window = Views.Load<Window>("Panel");
         readonly DispatcherTimer settle = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1.5) };
@@ -63,22 +66,36 @@ namespace FreeDisplay
                     i => { settings.ArrowMode = (Arrows)i; Save(); });
             };
             var target = Find<Button>("Target");
-            target.Click += delegate
-            {
-                Views.Choose(target, Targets, (int)settings.Destination, i => { settings.Destination = (Target)i; Save(); });
-            };
+            target.Click += delegate { Views.Choose(target, Targets, TargetIndex, ChooseTarget); };
             var step = Find<Button>("Step");
-            step.Click += delegate
-            {
-                Views.Choose(step, Brightness.Steps.Select(s => s + "%").ToArray(),
-                    Array.IndexOf(Brightness.Steps, settings.Step), i => { settings.Step = Brightness.Steps[i]; Save(); });
-            };
+            step.Click += delegate { Views.Choose(step, Steps, StepIndex, ChooseStep); };
             ShowOptions();
             settle.Tick += delegate { settle.Stop(); Scan(generation); };
             Window.Deactivated += delegate { Window.Hide(); };
             Window.Closing += (s,e) => { if (!closed) { e.Cancel = true; Window.Hide(); } };
             Window.PreviewKeyDown += (s,e) => { if (e.Key == Key.Escape) Window.Hide(); };
             Window.SizeChanged += delegate { if (Window.IsVisible) Views.Position(Window, area, false); };
+        }
+
+        internal void ChooseTarget(int index)
+        {
+            if (index == TargetIndex) return;
+            settings.Destination = (Target)index;
+            Save();
+        }
+
+        internal void ChooseStep(int index)
+        {
+            if (index == StepIndex) return;
+            settings.Step = Brightness.Steps[index];
+            Save();
+        }
+
+        internal void OpenSettings()
+        {
+            Find<StackPanel>("Preferences").Visibility = Visibility.Visible;
+            Open();
+            Find<ScrollViewer>("Scroll").ScrollToBottom();
         }
 
         void Toggle(string name, bool initial, Action<bool> update)

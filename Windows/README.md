@@ -18,6 +18,14 @@ Hold **Shift** with either shortcut pair for 1% steps. The default step is 6.25%
 
 **Settings** shows the last shortcut FreeDisplay received. Choose the display under the pointer, primary, secondary or all displays. Secondary includes every non-primary display. Mirrored outputs share a desktop area, so a pointer shortcut adjusts every responsive monitor in that area. The sliders work individually.
 
+## System tray
+
+<img src="https://raw.githubusercontent.com/teezyyoxo/FreeDisplay/windows-v0.1.0-preview.2/docs/images/windows-tray-icon.png" alt="FreeDisplay tray icon" width="20"> Look for this monitor icon by the clock or under **Show hidden icons**. Click it to open the panel. Right-click it for **Control display**, **Step per press**, **Refresh displays**, **Settings** and **Quit FreeDisplay**.
+
+<img src="https://raw.githubusercontent.com/teezyyoxo/FreeDisplay/windows-v0.1.0-preview.2/docs/images/windows-panel.png" width="320" alt="FreeDisplay brightness controls"> <img src="https://raw.githubusercontent.com/teezyyoxo/FreeDisplay/windows-v0.1.0-preview.2/docs/images/windows-tray-display.png" width="417" alt="Tray menu with the display submenu open">
+
+<img src="https://raw.githubusercontent.com/teezyyoxo/FreeDisplay/windows-v0.1.0-preview.2/docs/images/windows-tray-step.png" width="340" alt="Tray menu and brightness steps">
+
 ## Logitech MX Keys
 
 Try the sun keys and check **Settings → Last shortcut**. A dedicated brightness command appears as “Brightness up (media)” or “Brightness down (media)”. A standard function key appears as “F1” or “F2”. The keyboard backlight keys are separate.

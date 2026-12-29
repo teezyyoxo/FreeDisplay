@@ -11,6 +11,7 @@ using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using Point = System.Drawing.Point;
+using Forms = System.Windows.Forms;
 
 namespace FreeDisplay
 {
@@ -121,6 +122,7 @@ namespace FreeDisplay
             {
                 var display = Make(true);
                 panel.Present(new[] { display });
+                CheckTray(panel, icon);
                 var root = (FrameworkElement)panel.Window.Content;
                 var options = (Button)panel.Window.FindName("Options");
                 ((StackPanel)panel.Window.FindName("Preferences")).Visibility = Visibility.Visible;
@@ -139,6 +141,37 @@ namespace FreeDisplay
                     ((TextBlock)panel.Window.FindName("LastKey")).Text == "Shift + Ctrl + Alt + Up", "keys, Shift, slider and input indicator");
                 var hud = new Hud();
                 Check(!hud.Window.ShowActivated && !hud.Window.IsHitTestVisible, "non-activating HUD");
+            }
+        }
+
+        static void CheckTray(Panel panel, Icon icon)
+        {
+            // Check the GDI+ path used by the menu, including small icon frames.
+            foreach (int size in new[] { 16, 32, 64 })
+            using (var frame = new Icon(icon, size, size))
+            using (var decoded = frame.ToBitmap())
+            using (var source = new Bitmap(Path.Combine("FreeDisplay", "Assets.xcassets",
+                "AppIcon.appiconset", "icon_" + size + ".png")))
+            {
+                bool matches = decoded.Size == source.Size;
+                for (int y = 0; matches && y < size; y++)
+                    for (int x = 0; x < size; x++)
+                    {
+                        var pixel = source.GetPixel(x, y);
+                        if (pixel.A == 255 && pixel.ToArgb() != decoded.GetPixel(x, y).ToArgb()) matches = false;
+                    }
+                Check(matches, size + " px Windows icon matches opaque artwork");
+            }
+            using (var menu = new TrayMenu(panel, icon))
+            {
+                var parents = menu.Items.OfType<Forms.ToolStripMenuItem>().Where(i => i.HasDropDownItems).ToArray();
+                Check(parents.Length == 2, "tray menu contains display and step submenus");
+                Check(parents[0].DropDownItems.Cast<Forms.ToolStripItem>().Select(i => i.Text).SequenceEqual(Panel.Targets)
+                    && parents[1].DropDownItems.Cast<Forms.ToolStripItem>().Select(i => i.Text).SequenceEqual(Panel.Steps),
+                    "tray choices match Settings");
+                Check(parents[0].DropDownItems[panel.TargetIndex].Text == "All displays" &&
+                    parents[1].DropDownItems[panel.StepIndex].Text == Brightness.DefaultStep + "%",
+                    "tray and panel agree on active options");
             }
         }
 

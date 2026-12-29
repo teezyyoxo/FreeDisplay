@@ -3,6 +3,13 @@
 > Created 2026-03-02. The goal is a free macOS menu bar app that can replace BetterDisplay for display management.
 > See `docs/roadmap/phase-N.md` for implementation details.
 
+## Windows distribution
+
+- [x] Ship the brightness preview as a portable x64 ZIP with a SHA-256 checksum and its own Windows prerelease tag.
+- [ ] For the first stable Windows release, offer a directly downloadable `FreeDisplay-Setup.exe` as the primary download. Keep a separate portable ZIP and publish checksums for both.
+- [ ] Evaluate Inno Setup for per-user installation without elevation, a Start menu shortcut, optional startup at sign-in, launch after setup and uninstall through Windows Settings.
+- [ ] Test clean installs, upgrades that preserve existing preferences and removal of the sign-in entry. Verify the published downloads and refresh screenshots in both the README and release notes.
+
 ## Archived phases (0–17)
 
 - Phase 0: Project setup ✅

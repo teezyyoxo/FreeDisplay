@@ -4,6 +4,12 @@ All notable changes to FreeDisplay are documented here.
 
 ---
 
+## Windows 0.1.0 preview 2
+
+- Right-click the tray icon to choose which display to control or how far each key press moves the slider. Checkmarks follow the same preferences as Settings.
+- Open Settings, rescan displays or quit from the tray. Left-click still opens the brightness panel.
+- Package small Windows icon frames as 32-bit bitmaps so the monitor artwork renders correctly in the menu. Test the 16, 32 and 64 pixel frames against the source art.
+
 ## Windows 0.1.0 preview 1
 
 - Adjust external DDC/CI monitors from a portable system tray app. Use F1/F2, Ctrl+Alt+Down/Up or dedicated screen brightness keys. Hold Shift for 1% steps.

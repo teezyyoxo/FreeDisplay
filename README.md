@@ -7,7 +7,7 @@
 | Platform | Latest version | Requirements |
 | --- | --- | --- |
 | macOS | [**Download FreeDisplay 1.1.2 · ZIP**](https://github.com/teezyyoxo/FreeDisplay/releases/download/v1.1.2/FreeDisplay-1.1.2.zip) | macOS 14 or later |
-| Windows | [**Download 0.1.0 preview 1 · ZIP**](https://github.com/teezyyoxo/FreeDisplay/releases/download/windows-v0.1.0-preview.1/FreeDisplay-Windows-0.1.0-preview.1-x64.zip) · [SHA-256](https://github.com/teezyyoxo/FreeDisplay/releases/download/windows-v0.1.0-preview.1/FreeDisplay-Windows-0.1.0-preview.1-x64.zip.sha256) | Windows 10 or 11 x64, .NET Framework 4.8, DDC/CI monitor |
+| Windows | [**Download 0.1.0 preview 2 · ZIP**](https://github.com/teezyyoxo/FreeDisplay/releases/download/windows-v0.1.0-preview.2/FreeDisplay-Windows-0.1.0-preview.2-x64.zip) · [SHA-256](https://github.com/teezyyoxo/FreeDisplay/releases/download/windows-v0.1.0-preview.2/FreeDisplay-Windows-0.1.0-preview.2-x64.zip.sha256) | Windows 10 or 11 x64, .NET Framework 4.8, DDC/CI monitor |
 
 [All releases](https://github.com/teezyyoxo/FreeDisplay/releases) · [Installation](#installation) · [Screenshots](#screenshots) · [Report an issue](https://github.com/teezyyoxo/FreeDisplay/issues)
 
@@ -35,6 +35,8 @@ Point at a monitor and use the brightness keys to change its actual backlight. E
 
 ### Windows preview
 
+<img src="docs/images/windows-tray-icon.png" width="20" alt="FreeDisplay system tray icon"> **Find FreeDisplay in the system tray.** Click the monitor icon for brightness sliders or right-click for quick settings. If the icon is hidden, open the **^** menu beside the clock.
+
 <table>
   <tr>
     <td align="center" valign="top" width="50%">
@@ -46,6 +48,16 @@ Point at a monitor and use the brightness keys to change its actual backlight. E
     <td align="center" valign="top" width="50%">
       <img src="docs/images/windows-settings.png" alt="Windows settings with the last shortcut, display target, step size and sign-in switch" width="360"><br>
       <sub><b>Settings</b> · Check the last shortcut and change the step size or target.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" valign="top" width="50%">
+      <img src="docs/images/windows-tray-display.png" alt="FreeDisplay tray menu with the Control display submenu open and Under pointer selected" width="417"><br>
+      <sub><b>Control display</b> · Choose which monitors respond to the keyboard.</sub>
+    </td>
+    <td align="center" valign="top" width="50%">
+      <img src="docs/images/windows-tray-step.png" alt="FreeDisplay tray menu with the Step per press submenu open and 6.25% selected" width="340"><br>
+      <sub><b>Step per press</b> · Choose a step from 1% to 20%.</sub>
     </td>
   </tr>
 </table>
@@ -136,9 +148,9 @@ The two menu screenshots show the v1.0.1 interface. The brightness features belo
 
 ### Windows
 
-Extract the [portable ZIP](https://github.com/teezyyoxo/FreeDisplay/releases/download/windows-v0.1.0-preview.1/FreeDisplay-Windows-0.1.0-preview.1-x64.zip) to a permanent folder and open **FreeDisplay.exe**. The preview is unsigned. Click the tray icon to reopen the panel. See the [Windows guide](Windows/README.md) for keyboard setup and troubleshooting.
+Extract the [portable ZIP](https://github.com/teezyyoxo/FreeDisplay/releases/download/windows-v0.1.0-preview.2/FreeDisplay-Windows-0.1.0-preview.2-x64.zip) to a permanent folder and open **FreeDisplay.exe**. The preview is unsigned. Quit the previous version before replacing it. See the [Windows guide](Windows/README.md) for keyboard setup and troubleshooting.
 
-To build from source, check out the [Windows preview tag](https://github.com/teezyyoxo/FreeDisplay/tree/windows-v0.1.0-preview.1) and run the following in PowerShell from the checkout root. This uses the .NET Framework tools included with Windows, tests against simulated monitors and runs a read-only probe.
+To build from source, check out the [Windows preview tag](https://github.com/teezyyoxo/FreeDisplay/tree/windows-v0.1.0-preview.2) and run the following in PowerShell from the checkout root. This uses the .NET Framework tools included with Windows, tests against simulated monitors and runs a read-only probe.
 
 ```powershell
 .\build.ps1 -Test -Probe

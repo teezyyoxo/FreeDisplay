@@ -9,7 +9,8 @@ using Forms = System.Windows.Forms;
 [assembly: AssemblyProduct("FreeDisplay for Windows")]
 [assembly: AssemblyDescription("Hardware brightness controls for external monitors")]
 [assembly: AssemblyVersion("0.1.0.0")]
-[assembly: AssemblyInformationalVersion("0.1.0-preview.1")]
+[assembly: AssemblyFileVersion("0.1.0.2")]
+[assembly: AssemblyInformationalVersion("0.1.0-preview.2")]
 
 namespace FreeDisplay
 {
@@ -36,18 +37,26 @@ namespace FreeDisplay
             var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
             using (var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream("FreeDisplay.ico"))
             using (var icon = new Icon(stream, 64, 64))
-            using (var tray = new Forms.NotifyIcon { Icon = icon, Text = "FreeDisplay" })
+            using (var small = new Icon(icon, Forms.SystemInformation.SmallIconSize))
+            using (var tray = new Forms.NotifyIcon { Icon = small, Text = "FreeDisplay" })
             {
                 app.Startup += delegate
                 {
                     var panel = new Panel(Settings.Load(), icon);
                     var wait = ThreadPool.RegisterWaitForSingleObject(reopen,
                         (state, timedOut) => app.Dispatcher.BeginInvoke(new Action(panel.Open)), null, -1, false);
-                    tray.MouseClick += delegate { panel.Open(); };
+                    var menu = new TrayMenu(panel, icon);
+                    tray.ContextMenuStrip = menu;
+                    tray.MouseClick += (sender, e) =>
+                    {
+                        if (e.Button == Forms.MouseButtons.Left) panel.Open();
+                    };
                     app.Exit += delegate
                     {
                         wait.Unregister(null);
                         tray.Visible = false;
+                        tray.ContextMenuStrip = null;
+                        menu.Dispose();
                         panel.Dispose();
                     };
                     tray.Visible = true;
