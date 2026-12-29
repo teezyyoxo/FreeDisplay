@@ -6,6 +6,8 @@ All notable changes to FreeDisplay are documented here.
 
 ## Windows 0.2.0 preview 4
 
+[Windows build `avdc92dq`](https://github.com/teezyyoxo/FreeDisplay/releases/tag/windows-v0.2.0-preview.4) · December 29, 2026
+
 - Check GitHub for Windows updates daily, weekly or monthly. Daily is the default. Use **Check now** at any time.
 - Verify the ZIP against GitHub’s digests and the published checksum. Install in place to preserve preferences, tray placement and sign-in. Attempt to restore the previous version if startup fails.
 - Show the next check in Settings and remember the schedule across restarts.
