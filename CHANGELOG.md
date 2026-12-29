@@ -4,6 +4,14 @@ All notable changes to FreeDisplay are documented here.
 
 ---
 
+## Windows 0.2.0 preview 5
+
+[Windows build `l8ayyypa`](https://github.com/teezyyoxo/FreeDisplay/releases/tag/windows-v0.2.0-preview.5) · December 29, 2026
+
+- Show the installed version and build ID in a Windows notification after a successful self-update. Click it to read that version’s release notes on GitHub.
+- Add **Release notes** below the build ID in Settings so the notes remain available after dismissal or when notifications are off.
+- Keep routine launches, update checks and rollbacks quiet.
+
 ## Windows 0.2.0 preview 4
 
 [Windows build `avdc92dq`](https://github.com/teezyyoxo/FreeDisplay/releases/tag/windows-v0.2.0-preview.4) · December 29, 2026
