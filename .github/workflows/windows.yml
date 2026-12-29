@@ -8,6 +8,7 @@ on:
     paths:
       - 'Windows/**'
       - 'tests/Windows*.cs'
+      - 'tests/WindowsInstallerSmoke.ps1'
       - 'FreeDisplay/Assets.xcassets/AppIcon.appiconset/**'
       - 'build.ps1'
       - '.github/workflows/windows.yml'
@@ -51,7 +52,9 @@ jobs:
         run: |
           $archive = Get-Item -Path build\windows\FreeDisplay-Windows-*-x64.zip
           $id = Get-Content -LiteralPath build\windows\BuildId.txt -Raw
-          if ($id -cnotmatch '^[A-Z2-9]{8}$') { throw 'Invalid Windows build ID' }
+          if ($id -cnotmatch '^[a-z2-9]{8}$' -or $id -cnotmatch '[a-z]' -or $id -notmatch '[2-9]') {
+            throw 'Expected eight lowercase letters and digits in the Windows build ID'
+          }
           $notes = Get-Content -LiteralPath Windows/Release.md -Raw
           "$notes`n`n**Windows build $id** · Check the bottom of Settings to verify your copy." |
             Set-Content -LiteralPath build\windows\Release.md -Encoding utf8

@@ -17,7 +17,7 @@ using Forms = System.Windows.Forms;
 namespace FreeDisplay
 {
     // No real monitor connections or global shortcut registrations in this suite.
-    internal static class Tests
+    internal static partial class Tests
     {
         static int passed;
         static int result;
@@ -127,6 +127,7 @@ namespace FreeDisplay
                 panel.Present(new[] { display });
                 CheckTray(panel, icon);
                 CheckTrayChoices(icon);
+                await CheckUpdates(icon);
                 CheckVendorRegistration(panel);
                 var root = (FrameworkElement)panel.Window.Content;
                 var options = (Button)panel.Window.FindName("Options");
@@ -141,10 +142,10 @@ namespace FreeDisplay
                 Check(((TextBlock)panel.Window.FindName("Hint")).Text == "All displays   ·   Steps: " +
                     Brightness.DefaultStep + "%" && ((TextBlock)panel.Window.FindName("FineHint")).Text ==
                     "Hold Shift for smaller increments (1%)", "show steps and precise adjustment in the footer");
-                Check(BuildInfo.Id.Length == 8 && BuildInfo.Id.All(char.IsLetterOrDigit) &&
-                    BuildInfo.Id.Any(char.IsDigit) && BuildInfo.Id.Any(char.IsLetter) &&
+                Check(BuildInfo.Id.Length == 8 && BuildInfo.Id.All(c => (c >= 'a' && c <= 'z') || (c >= '2' && c <= '9')) &&
+                    BuildInfo.Id.Any(char.IsDigit) && BuildInfo.Id.Any(char.IsLower) &&
                     ((TextBlock)panel.Window.FindName("Build")).Text == "Version " + BuildInfo.Version +
-                    "   ·   Build " + BuildInfo.Id, "show the embedded version and build ID in Settings");
+                    "   ·   Build " + BuildInfo.Id, "show the embedded version and lowercase alphanumeric build ID in Settings");
                 var cards = (StackPanel)panel.Window.FindName("Cards");
                 var card = (Border)cards.Children[0];
                 var slider = (Slider)card.FindName("Level");

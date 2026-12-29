@@ -1,6 +1,6 @@
 # Build the portable Windows app using the .NET Framework tools included in Windows.
 [CmdletBinding()]
-param([switch] $Test, [switch] $Probe)
+param([switch] $Test, [switch] $Probe, [switch] $LocalPreview)
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 $framework = Join-Path $env:windir 'Microsoft.NET\Framework64\v4.0.30319'
@@ -67,26 +67,29 @@ try {
 Push-Location -LiteralPath $PSScriptRoot
 try {
     # Give each compilation a short, readable ID. Trial builds stay under build/.
-    $alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
+    $alphabet = 'abcdefghjklmnpqrstuvwxyz23456789'
     do {
         $buildId = -join ([guid]::NewGuid().ToByteArray()[0..7] | ForEach-Object { $alphabet[$_ -band 31] })
-    } until ($buildId -cmatch '[A-Z]' -and $buildId -match '[0-9]')
+    } until ($buildId -cmatch '[a-z]' -and $buildId -match '[2-9]')
     $buildIdFile = Join-Path $output 'BuildId.txt'
     Set-Content -LiteralPath $buildIdFile -Value $buildId -Encoding Ascii -NoNewline
     $common = @('/nologo', '/warnaserror+', '/optimize+', '/platform:x64', '/codepage:65001',
         "/resource:$buildIdFile,BuildId.txt",
+        '/r:System.Runtime.Serialization.dll,System.IO.Compression.dll',
         '/win32manifest:Windows\FreeDisplay.manifest', "/win32icon:$icon", "/resource:$icon,FreeDisplay.ico",
         "/lib:$framework\WPF", '/r:WindowsBase.dll,PresentationCore.dll,PresentationFramework.dll,System.Xaml.dll',
         '/r:System.Windows.Forms.dll,System.Drawing.dll,UIAutomationClient.dll,UIAutomationTypes.dll')
+    if ($LocalPreview) { $common += '/define:LOCAL_PREVIEW' }
     foreach ($view in Get-ChildItem -LiteralPath Windows -Filter '*.xaml') {
         $common += "/resource:$($view.FullName),$($view.Name)"
     }
     $sources = @(Get-ChildItem -LiteralPath Windows -Filter '*.cs' | ForEach-Object { $_.FullName })
     if ($Test) {
-        & $compiler @common /target:exe "/out:$output\Tests.exe" /main:FreeDisplay.Tests @sources tests\WindowsTests.cs
+        & $compiler @common /target:exe "/out:$output\Tests.exe" /main:FreeDisplay.Tests @sources tests\WindowsTests.cs tests\WindowsUpdateTests.cs
         if ($LASTEXITCODE) { throw 'Test compilation failed' }
         & "$output\Tests.exe"
         if ($LASTEXITCODE) { throw 'Windows tests failed' }
+        & .\tests\WindowsInstallerSmoke.ps1 -Compiler $compiler -OutputFolder $output
     }
     if ($Probe) {
         & $compiler @common /target:exe "/out:$output\Probe.exe" /main:FreeDisplay.MonitorProbe @sources tests\WindowsMonitorProbe.cs

@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using System.IO;
 using System.Reflection;
 using System.Xml.Serialization;
@@ -7,6 +8,7 @@ using Microsoft.Win32;
 namespace FreeDisplay
 {
     public enum Arrows { Vertical, Horizontal }
+    public enum UpdateFrequency { Daily, Weekly, Monthly }
 
     public sealed class Settings
     {
@@ -16,6 +18,8 @@ namespace FreeDisplay
         public bool MediaKeys = true;
         public bool VendorKeys = true;
         public bool ScrollTray = true;
+        public bool AutomaticUpdates = true;
+        public UpdateFrequency CheckFrequency = UpdateFrequency.Daily;
         public TrayIconStyle TrayIcon = TrayIconStyle.Monitor;
         public bool ShowHud = true;
         public double Step = Brightness.DefaultStep;
@@ -60,6 +64,32 @@ namespace FreeDisplay
             catch (UnauthorizedAccessException) { }
             catch (InvalidOperationException) { }
             return false;
+        }
+
+        // A background check should never rewrite the user's preferences.
+        internal DateTime? ReadLastCheck()
+        {
+            try
+            {
+                DateTime time;
+                if (DateTime.TryParseExact(File.ReadAllText(filePath + ".lastcheck"), "O",
+                    CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out time) &&
+                    time.Kind == DateTimeKind.Utc) return time;
+            }
+            catch (IOException) { }
+            catch (UnauthorizedAccessException) { }
+            return null;
+        }
+
+        internal void RecordCheck(DateTime utc)
+        {
+            try
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(filePath));
+                File.WriteAllText(filePath + ".lastcheck", utc.ToString("O", CultureInfo.InvariantCulture));
+            }
+            catch (IOException) { }
+            catch (UnauthorizedAccessException) { }
         }
 
         const string Run = @"Software\Microsoft\Windows\CurrentVersion\Run";

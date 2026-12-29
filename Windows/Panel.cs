@@ -22,6 +22,10 @@ namespace FreeDisplay
         internal bool ScrollTray { get { return settings.ScrollTray; } }
         internal event Action ScrollTrayChanged = delegate { };
         internal TrayIconStyle IconStyle { get { return settings.TrayIcon; } }
+        internal bool CanRestart
+        {
+            get { return !closed && !sleeping && !Window.IsVisible && !displays.Any(d => d.Busy); }
+        }
         internal event Action TrayIconChanged = delegate { };
         readonly Settings settings;
         internal readonly Window Window = Views.Load<Window>("Panel");
@@ -65,6 +69,9 @@ namespace FreeDisplay
             Toggle("Vendor", settings.VendorKeys, b => settings.VendorKeys = b);
             Toggle("ScrollTray", settings.ScrollTray, b => { settings.ScrollTray = b; ScrollTrayChanged(); });
             Toggle("Hud", settings.ShowHud, b => settings.ShowHud = b);
+            Find<CheckBox>("AutoUpdates").IsChecked = settings.AutomaticUpdates;
+            Find<RadioButton>(settings.CheckFrequency.ToString()).IsChecked = true;
+            Find<TextBlock>("UpdateStatus").Text = settings.AutomaticUpdates ? "Check for updates" : "Manual updates";
             AddTrayChoice(TrayIconStyle.Monitor, "White monitor outline");
             AddTrayChoice(TrayIconStyle.Sun, "Sun");
             AddTrayChoice(TrayIconStyle.Half, "Half-lit circle");
@@ -120,14 +127,13 @@ namespace FreeDisplay
                 preview.Source = Imaging.CreateBitmapSourceFromHIcon(icon.Handle, Int32Rect.Empty,
                     BitmapSizeOptions.FromEmptyOptions());
             var radio = new RadioButton { Content = preview, ToolTip = name,
-                Style = (Style)Window.Resources["TrayChoice"], IsChecked = style == IconStyle };
+                Style = (Style)Window.Resources["ChoiceTile"], IsChecked = style == IconStyle };
             System.Windows.Automation.AutomationProperties.SetName(radio, name);
             radio.Checked += delegate
             {
                 settings.TrayIcon = style;
                 TrayIconChanged();
                 SavePreferences();
-                Warnings();
             };
             Find<StackPanel>("TrayIcons").Children.Add(radio);
         }
@@ -154,9 +160,10 @@ namespace FreeDisplay
             Warnings();
         }
 
-        void SavePreferences()
+        internal void SavePreferences()
         {
             settingsWarning = settings.Save() ? null : "Couldn’t save settings. Changes apply until you quit.";
+            Warnings();
         }
 
         void Save()

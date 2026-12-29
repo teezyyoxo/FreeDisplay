@@ -4,6 +4,15 @@ All notable changes to FreeDisplay are documented here.
 
 ---
 
+## Windows 0.2.0 preview 4
+
+- Check GitHub for Windows updates daily, weekly or monthly. Daily is the default. Use **Check now** at any time.
+- Verify the ZIP against GitHub’s digests and the published checksum. Install in place to preserve preferences, tray placement and sign-in. Attempt to restore the previous version if startup fails.
+- Show the next check in Settings and remember the schedule across restarts.
+- Generate a fresh eight-character build ID using lowercase letters and digits.
+
+Preview 3 and earlier require one manual upgrade to enable automatic updates.
+
 ## Windows 0.2.0 preview 3
 
 [Windows build `KG8AMZ5F`](https://github.com/teezyyoxo/FreeDisplay/releases/tag/windows-v0.2.0-preview.3) · December 29, 2026

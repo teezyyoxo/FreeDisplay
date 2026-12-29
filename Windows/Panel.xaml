@@ -52,7 +52,7 @@
                 </Setter.Value>
             </Setter>
         </Style>
-        <Style x:Key="TrayChoice" TargetType="RadioButton">
+        <Style x:Key="ChoiceTile" TargetType="RadioButton">
             <Setter Property="Width" Value="38"/>
             <Setter Property="Height" Value="32"/>
             <Setter Property="Margin" Value="5,0,0,0"/>
@@ -78,6 +78,17 @@
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
+        </Style>
+        <Style x:Key="FrequencyChoice" TargetType="RadioButton" BasedOn="{StaticResource ChoiceTile}">
+            <Setter Property="Width" Value="Auto"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Foreground" Value="#E2EAF8"/>
+            <Style.Triggers>
+                <Trigger Property="IsEnabled" Value="False">
+                    <Setter Property="Opacity" Value="0.5"/>
+                    <Setter Property="Cursor" Value="Arrow"/>
+                </Trigger>
+            </Style.Triggers>
         </Style>
         <Style x:Key="Section" TargetType="TextBlock">
             <Setter Property="FontSize" Value="12"/>
@@ -195,6 +206,28 @@
                                 <CheckBox x:Name="Startup" DockPanel.Dock="Right" AutomationProperties.Name="Start at sign-in"/>
                             </DockPanel>
                             <Border Height="1" Background="#17FFFFFF"/>
+                            <DockPanel Style="{StaticResource Row}" ToolTip="Check GitHub on your schedule. Install verified Windows updates in this folder and restart when the panel is closed.">
+                                <TextBlock VerticalAlignment="Center">Automatic updates</TextBlock>
+                                <CheckBox x:Name="AutoUpdates" DockPanel.Dock="Right" AutomationProperties.Name="Automatically install Windows updates from GitHub"/>
+                            </DockPanel>
+                            <UniformGrid x:Name="CheckFrequency" Columns="3" Margin="-5,0,0,5"
+                                         IsEnabled="{Binding IsChecked, ElementName=AutoUpdates}"
+                                         AutomationProperties.Name="Update check frequency"
+                                         KeyboardNavigation.DirectionalNavigation="Cycle">
+                                <RadioButton x:Name="Daily" Style="{StaticResource FrequencyChoice}" Content="Daily"/>
+                                <RadioButton x:Name="Weekly" Style="{StaticResource FrequencyChoice}" Content="Weekly"/>
+                                <RadioButton x:Name="Monthly" Style="{StaticResource FrequencyChoice}" Content="Monthly"/>
+                            </UniformGrid>
+                            <Grid MinHeight="32">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock x:Name="UpdateStatus" TextWrapping="Wrap" VerticalAlignment="Center" FontSize="12"
+                                           Foreground="{StaticResource Muted}" Margin="0,0,6,0"/>
+                                <Button x:Name="CheckUpdates" Grid.Column="1" Foreground="#91DCFF" FontSize="13"
+                                        VerticalAlignment="Center" Content="Check now"/>
+                            </Grid>
                             <TextBlock x:Name="Build" TextAlignment="Center" FontSize="12" Margin="0,10,0,6"
                                        Foreground="{StaticResource Muted}" ToolTip="Include this version and build ID when reporting an issue"/>
                         </StackPanel>

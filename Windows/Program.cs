@@ -9,8 +9,12 @@ using Forms = System.Windows.Forms;
 [assembly: AssemblyProduct("FreeDisplay for Windows")]
 [assembly: AssemblyDescription("Hardware brightness controls for external monitors")]
 [assembly: AssemblyVersion("0.2.0.0")]
-[assembly: AssemblyFileVersion("0.2.0.3")]
-[assembly: AssemblyInformationalVersion("0.2.0-preview.3")]
+[assembly: AssemblyFileVersion("0.2.0.4")]
+[assembly: AssemblyInformationalVersion("0.2.0-preview.4"
+#if LOCAL_PREVIEW
+    + "-dev"
+#endif
+)]
 
 namespace FreeDisplay
 {
@@ -33,21 +37,32 @@ namespace FreeDisplay
         [STAThread]
         static void Main(string[] args)
         {
+            string updateId = args.Length == 3 && args[0] == "--background" && args[1] == "--updated"
+                ? args[2] : null;
+            UpdateInstall pending;
             bool first;
-            using (var reopen = new EventWaitHandle(false, EventResetMode.AutoReset,
-                @"Local\FreeDisplay.ShowPanel", out first))
+            try
             {
-                if (!first) { reopen.Set(); return; }
-                try { Run(reopen, Array.IndexOf(args, "--background") >= 0); }
-                catch (Exception error)
+                using (var reopen = new EventWaitHandle(false, EventResetMode.AutoReset,
+                    @"Local\FreeDisplay.ShowPanel", out first))
                 {
-                    MessageBox.Show(error.GetBaseException().Message, "FreeDisplay", MessageBoxButton.OK, MessageBoxImage.Error);
+                    if (!first) { reopen.Set(); return; }
+                    pending = Run(reopen, Array.IndexOf(args, "--background") >= 0, updateId,
+                        Array.IndexOf(args, "--update-failed") >= 0);
                 }
+                if (pending != null) pending.Restart();
+            }
+            catch (Exception error)
+            {
+                // Let the previous process restore its backup if startup failed.
+                if (updateId == null)
+                    MessageBox.Show(error.GetBaseException().Message, "FreeDisplay", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 
-        static void Run(EventWaitHandle reopen, bool background)
+        static UpdateInstall Run(EventWaitHandle reopen, bool background, string updateId, bool rolledBack)
         {
+            UpdateInstall pending = null;
             var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
             using (var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream("FreeDisplay.ico"))
             using (var icon = new Icon(stream, 64, 64))
@@ -55,12 +70,21 @@ namespace FreeDisplay
             {
                 app.Startup += delegate
                 {
-                    var panel = new Panel(Settings.Load(), icon);
+                    var settings = Settings.Load();
+                    var panel = new Panel(settings, icon);
                     var wait = ThreadPool.RegisterWaitForSingleObject(reopen,
                         (state, timedOut) => app.Dispatcher.BeginInvoke(new Action(panel.Open)), null, -1, false);
                     var menu = new TrayMenu(panel, tray);
                     tray.ContextMenuStrip = menu;
                     var wheel = new TrayWheel(tray, panel);
+                    var updates = new UpdateController(panel, settings, () => panel.CanRestart && !menu.Visible,
+                        (bytes, version) =>
+                        {
+                            var install = new UpdateInstall(Assembly.GetExecutingAssembly().Location);
+                            install.Replace(bytes, version);
+                            pending = install;
+                            app.Shutdown();
+                        });
                     tray.MouseClick += (sender, e) =>
                     {
                         if (e.Button == Forms.MouseButtons.Left) panel.Open();
@@ -68,6 +92,7 @@ namespace FreeDisplay
                     app.Exit += delegate
                     {
                         wait.Unregister(null);
+                        updates.Dispose();
                         wheel.Dispose();
                         tray.Visible = false;
                         tray.ContextMenuStrip = null;
@@ -76,10 +101,13 @@ namespace FreeDisplay
                     };
                     tray.Visible = true;
                     panel.Start();
+                    updates.Start(rolledBack);
                     if (!background) panel.Open();
+                    if (updateId != null) UpdateInstall.Confirm(updateId);
                 };
                 app.Run();
             }
+            return pending;
         }
     }
 }

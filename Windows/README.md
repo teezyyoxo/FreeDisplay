@@ -1,6 +1,6 @@
 # FreeDisplay for Windows
 
-Portable 0.2.0 preview 3 for Windows 10 and 11 x64 with .NET Framework 4.8 and an external DDC/CI monitor.
+Portable 0.2.0 preview 4 for Windows 10 and 11 x64 with .NET Framework 4.8 and an external DDC/CI monitor.
 
 ## Get started
 
@@ -32,17 +32,31 @@ To keep FreeDisplay beside the clock, drag the icon from **Show hidden icons** i
 
 In **Settings → Tray icon**, select the white monitor outline, sun, half-lit circle or color monitor. The tray and menu update immediately and remember your choice.
 
-<img src="https://raw.githubusercontent.com/teezyyoxo/FreeDisplay/windows-v0.2.0-preview.3/docs/images/windows-tray-choices.png" width="360" alt="Four tray icon previews">
+<img src="https://raw.githubusercontent.com/teezyyoxo/FreeDisplay/windows-v0.2.0-preview.4/docs/images/windows-tray-choices.png" width="360" alt="Four tray icon previews">
 
-<img src="https://raw.githubusercontent.com/teezyyoxo/FreeDisplay/windows-v0.2.0-preview.3/docs/images/windows-panel.png" width="320" alt="FreeDisplay brightness controls"> <img src="https://raw.githubusercontent.com/teezyyoxo/FreeDisplay/windows-v0.2.0-preview.3/docs/images/windows-tray-display.png" width="417" alt="Tray menu with the display submenu open">
+<img src="https://raw.githubusercontent.com/teezyyoxo/FreeDisplay/windows-v0.2.0-preview.4/docs/images/windows-panel.png" width="320" alt="FreeDisplay brightness controls"> <img src="https://raw.githubusercontent.com/teezyyoxo/FreeDisplay/windows-v0.2.0-preview.4/docs/images/windows-tray-display.png" width="417" alt="Tray menu with the display submenu open">
 
-<img src="https://raw.githubusercontent.com/teezyyoxo/FreeDisplay/windows-v0.2.0-preview.3/docs/images/windows-tray-step.png" width="340" alt="Tray menu and brightness steps">
+<img src="https://raw.githubusercontent.com/teezyyoxo/FreeDisplay/windows-v0.2.0-preview.4/docs/images/windows-tray-step.png" width="340" alt="Tray menu and brightness steps">
+
+## Automatic updates
+
+<img src="https://raw.githubusercontent.com/teezyyoxo/FreeDisplay/windows-v0.2.0-preview.4/docs/images/windows-updates.png" width="360" alt="Daily, Weekly and Monthly update options with a Check now button">
+
+**Automatic updates** is on by default. In **Settings**, choose **Daily** (the default), **Weekly** or **Monthly**. FreeDisplay counts one day, seven days or one calendar month from the last successful check. If the next month is shorter, the check falls on its last day. Restarting Windows keeps your schedule. If a check is due or this is the first launch, FreeDisplay checks GitHub 30 seconds after startup.
+
+Preview builds follow newer Windows previews and stable releases. Stable builds follow stable releases only. Mac releases are ignored. A local `-dev` build can upgrade to the published copy of its own version.
+
+Open **Settings → Check now** to check immediately. Turn off **Automatic updates** for manual checks only. When an update is available, select **Install now** to restart immediately. Automatic installation waits for the panel and tray menu to close and for pending brightness changes to finish.
+
+FreeDisplay checks the Windows ZIP and checksum file against the SHA-256 digests from GitHub, verifies the ZIP against the checksum, then checks the executable's identity and version. These previews are unsigned and rely on the GitHub repository and HTTPS. If a check fails, the running copy stays in place. If the new copy fails to start, FreeDisplay attempts to restore the previous EXE.
+
+Use a folder you can write to. Only **FreeDisplay.exe** is replaced, in the same location. Your preferences, selected icon, sign-in entry and Windows tray placement stay in place. New installations use a plain white monitor outline. To upgrade from preview 3 or older, quit FreeDisplay and extract the new version into its existing folder once.
 
 ## Logitech MX Keys and Apple Magic Keyboard
 
 **Logitech & Apple sun keys** is on by default. On MX Keys, point at the monitor and tap a sun key without holding Fn. You can keep your usual Fn Lock setting and Logi Options+ assignments. Check **Settings → Last shortcut** to see what FreeDisplay received.
 
-<img src="https://raw.githubusercontent.com/teezyyoxo/FreeDisplay/windows-v0.2.0-preview.3/docs/images/windows-settings.png" width="320" alt="Settings showing the last wheel adjustment, tray icons and an example build ID">
+<img src="https://raw.githubusercontent.com/teezyyoxo/FreeDisplay/windows-v0.2.0-preview.4/docs/images/windows-settings.png" width="320" alt="Settings showing the last wheel adjustment, tray icons and an example build ID">
 
 | Last shortcut | What reached FreeDisplay |
 | --- | --- |
@@ -63,18 +77,20 @@ Leave FreeDisplay running when you turn off a monitor or switch it to another co
 
 Some input switches leave the Windows desktop unchanged. While the screen is awake, FreeDisplay checks connected monitors roughly every 15 seconds and also reads brightness on the next shortcut after idle. When a monitor returns, FreeDisplay uses the level it reports and drops missed adjustments. If no monitor responds, it releases the shortcuts and registers them again on reconnection.
 
-<img src="https://raw.githubusercontent.com/teezyyoxo/FreeDisplay/windows-v0.2.0-preview.3/docs/images/windows-reconnect.png" width="320" alt="Automatic reconnection in progress for the G32QC A">
+<img src="https://raw.githubusercontent.com/teezyyoxo/FreeDisplay/windows-v0.2.0-preview.4/docs/images/windows-reconnect.png" width="320" alt="Automatic reconnection in progress for the G32QC A">
 
 ## Troubleshooting
 
-- When reporting an issue, include the **version** and **build ID** at the bottom of Settings. Each build gets its own ID. Check the [release notes](https://github.com/teezyyoxo/FreeDisplay/releases/tag/windows-v0.2.0-preview.3) for the published ID. Screenshots show an example.
+- When reporting an issue, include the **version** and **build ID** at the bottom of Settings. Each ID contains eight lowercase letters and digits. Check the [Windows releases](https://github.com/teezyyoxo/FreeDisplay/releases) for the published ID. Screenshots show an example.
 - If a shortcut is unavailable, close the other app using it and click the refresh icon. If a monitor stays unavailable, check DDC/CI, the cable, dock, input and monitor mode. Some HDR modes lock brightness.
 - Click **Refresh displays** to rescan immediately.
 - This preview supports external monitors with readable DDC/CI brightness. It does not implement laptop panel controls, gamma dimming, HDR boost, HiDPI or macOS display presets.
 
 ## Privacy and removal
 
-The app works offline. It registers enabled shortcuts and checks media and vendor HID reports for display brightness commands. It does not subscribe to raw typing or send commands to the keyboard. When enabled, mouse input is registered on tray-icon hover and released on leaving the icon or opening its menu. The last shortcut stays in memory. Settings live in `%LOCALAPPDATA%\FreeDisplay\settings.xml`. **Start at sign-in** is off by default and uses the current user’s Run key. Turn it off before moving or removing the app. To uninstall, quit and delete the extracted folder and optional settings file.
+Brightness controls work offline. The updater contacts GitHub for release information, checksums and downloads. FreeDisplay registers enabled shortcuts and checks media and vendor HID reports for display brightness commands. It does not subscribe to raw typing or send commands to the keyboard. When enabled, mouse input is registered on tray-icon hover and released on leaving the icon or opening its menu. The last shortcut stays in memory.
+
+Settings live in `%LOCALAPPDATA%\FreeDisplay\settings.xml`. The last successful check is stored beside it in `settings.xml.lastcheck`. **Start at sign-in** is off by default and uses the current user’s Run key. Turn it off before moving or removing the app. To uninstall, quit and delete the extracted folder. You can also remove the two settings files.
 
 ## Project
 
