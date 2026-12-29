@@ -28,7 +28,7 @@ namespace FreeDisplay
                 {
 #if CANDIDATE
                     if (File.Exists(Path.Combine(root, "fail.txt"))) return 1;
-                    UpdateInstall.Confirm(args[2]);
+                    if (!UpdateInstall.Confirm(args[2]) || UpdateInstall.Confirm(args[2])) return 1;
                     Thread.Sleep(1500);
 #else
                     if (args.Length != 2 || args[1] != "--update-failed") return 1;

@@ -62,6 +62,7 @@ namespace FreeDisplay
 
         static async Task CheckUpdates(Icon icon)
         {
+            CheckUpdateNotification(icon);
             byte[] sum;
             var zip = Zip("FreeDisplay.exe");
             var nine = Release("0.2.0-preview.9", zip, out sum);
@@ -151,6 +152,43 @@ namespace FreeDisplay
                 File.Delete(path + ".lastcheck");
             }
             await CheckUpdateSchedule(icon);
+        }
+
+        static void CheckUpdateNotification(Icon icon)
+        {
+            Check(!UpdateInstall.Confirm(null) && !UpdateInstall.Confirm("bad") &&
+                !UpdateInstall.Confirm(Guid.NewGuid().ToString("N")),
+                "ordinary launches, invalid and stale update IDs cannot trigger a notification");
+            const string releases = "https://github.com/teezyyoxo/FreeDisplay/releases";
+            Check(WindowsRelease.NotesUrl("0.2.0-preview.10") == releases + "/tag/windows-v0.2.0-preview.10" &&
+                WindowsRelease.NotesUrl("1.0.0") == releases + "/tag/windows-v1.0.0" &&
+                WindowsRelease.NotesUrl("1.0.0-dev") == releases &&
+                WindowsRelease.NotesUrl("1.0.0/other") == releases, "link to the installed Windows tag only");
+
+            string opened = null;
+            int clicks = 0;
+            var settings = new Settings { AutomaticUpdates = false };
+            // Keep the real NotifyIcon hidden and exercise its click event without launching a browser.
+            using (var tray = new System.Windows.Forms.NotifyIcon())
+            using (var panel = new Panel(settings, icon))
+            using (var controller = new UpdateController(panel, settings, () => true, delegate { },
+                openUrl: url => { opened = url; clicks++; }))
+            {
+                controller.Start(false);
+                controller.ShowUpdateNotification(tray);
+                Check(tray.BalloonTipTitle.Contains(BuildInfo.Version) && tray.BalloonTipText.Contains(BuildInfo.Id) &&
+                    tray.BalloonTipText.Contains("release notes") && clicks == 0,
+                    "announce the running version and build without opening a browser");
+                var clicked = tray.GetType().GetMethod("OnBalloonTipClicked",
+                    System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+                clicked.Invoke(tray, null);
+                Check(clicks == 1 && opened == WindowsRelease.NotesUrl(BuildInfo.Version),
+                    "click the Windows notification to open release notes");
+                var notes = (Button)panel.Window.FindName("ReleaseNotes");
+                notes.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                Check(clicks == 2 && opened == WindowsRelease.NotesUrl(BuildInfo.Version),
+                    "release notes stay available in Settings with automatic updates off");
+            }
         }
 
         static async Task CheckUpdateSchedule(Icon icon)

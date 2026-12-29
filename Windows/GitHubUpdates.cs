@@ -39,6 +39,13 @@ namespace FreeDisplay
         internal string VersionText { get { return Tag.Substring(Prefix.Length); } }
         internal string ZipName { get { return "FreeDisplay-Windows-" + VersionText + "-x64.zip"; } }
 
+        internal static string NotesUrl(string version)
+        {
+            // Local -dev builds have no published tag. Never use the Mac "latest" URL.
+            const string releases = "https://github.com/" + Repository + "/releases";
+            return Versions.IsMatch(version) ? releases + "/tag/" + Prefix + version : releases;
+        }
+
         static Version Parse(string text)
         {
             var match = Versions.Match(text);

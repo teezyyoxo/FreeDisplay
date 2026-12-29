@@ -1,6 +1,6 @@
 # FreeDisplay for Windows
 
-Portable 0.2.0 preview 4 for Windows 10 and 11 x64 with .NET Framework 4.8 and an external DDC/CI monitor.
+Portable 0.2.0 preview 5 for Windows 10 and 11 x64 with .NET Framework 4.8 and an external DDC/CI monitor.
 
 ## Get started
 
@@ -32,21 +32,23 @@ To keep FreeDisplay beside the clock, drag the icon from **Show hidden icons** i
 
 In **Settings → Tray icon**, select the white monitor outline, sun, half-lit circle or color monitor. The tray and menu update immediately and remember your choice.
 
-<img src="https://raw.githubusercontent.com/teezyyoxo/FreeDisplay/windows-v0.2.0-preview.4/docs/images/windows-tray-choices.png" width="360" alt="Four tray icon previews">
+<img src="https://raw.githubusercontent.com/teezyyoxo/FreeDisplay/windows-v0.2.0-preview.5/docs/images/windows-tray-choices.png" width="360" alt="Four tray icon previews">
 
-<img src="https://raw.githubusercontent.com/teezyyoxo/FreeDisplay/windows-v0.2.0-preview.4/docs/images/windows-panel.png" width="320" alt="FreeDisplay brightness controls"> <img src="https://raw.githubusercontent.com/teezyyoxo/FreeDisplay/windows-v0.2.0-preview.4/docs/images/windows-tray-display.png" width="417" alt="Tray menu with the display submenu open">
+<img src="https://raw.githubusercontent.com/teezyyoxo/FreeDisplay/windows-v0.2.0-preview.5/docs/images/windows-panel.png" width="320" alt="FreeDisplay brightness controls"> <img src="https://raw.githubusercontent.com/teezyyoxo/FreeDisplay/windows-v0.2.0-preview.5/docs/images/windows-tray-display.png" width="417" alt="Tray menu with the display submenu open">
 
-<img src="https://raw.githubusercontent.com/teezyyoxo/FreeDisplay/windows-v0.2.0-preview.4/docs/images/windows-tray-step.png" width="340" alt="Tray menu and brightness steps">
+<img src="https://raw.githubusercontent.com/teezyyoxo/FreeDisplay/windows-v0.2.0-preview.5/docs/images/windows-tray-step.png" width="340" alt="Tray menu and brightness steps">
 
 ## Automatic updates
 
-<img src="https://raw.githubusercontent.com/teezyyoxo/FreeDisplay/windows-v0.2.0-preview.4/docs/images/windows-updates.png" width="360" alt="Daily, Weekly and Monthly update options with a Check now button">
+<img src="https://raw.githubusercontent.com/teezyyoxo/FreeDisplay/windows-v0.2.0-preview.5/docs/images/windows-updates.png" width="360" alt="Update schedule, Check now and the Release notes link below the version and example build ID">
 
 **Automatic updates** is on by default. In **Settings**, choose **Daily** (the default), **Weekly** or **Monthly**. FreeDisplay counts one day, seven days or one calendar month from the last successful check. If the next month is shorter, the check falls on its last day. Restarting Windows keeps your schedule. If a check is due or this is the first launch, FreeDisplay checks GitHub 30 seconds after startup.
 
 Preview builds follow newer Windows previews and stable releases. Stable builds follow stable releases only. Mac releases are ignored. A local `-dev` build can upgrade to the published copy of its own version.
 
 Open **Settings → Check now** to check immediately. Turn off **Automatic updates** for manual checks only. When an update is available, select **Install now** to restart immediately. Automatic installation waits for the panel and tray menu to close and for pending brightness changes to finish.
+
+After a successful update, Windows shows the new version and build ID. Click the notification to open that version’s release notes on GitHub. If you miss it or have notifications turned off, open **Settings → Release notes** below the build ID. Launching FreeDisplay normally, checking for updates and restoring a previous version all stay quiet.
 
 FreeDisplay checks the Windows ZIP and checksum file against the SHA-256 digests from GitHub, verifies the ZIP against the checksum, then checks the executable's identity and version. These previews are unsigned and rely on the GitHub repository and HTTPS. If a check fails, the running copy stays in place. If the new copy fails to start, FreeDisplay attempts to restore the previous EXE.
 
@@ -56,7 +58,7 @@ Use a folder you can write to. Only **FreeDisplay.exe** is replaced, in the same
 
 **Logitech & Apple sun keys** is on by default. On MX Keys, point at the monitor and tap a sun key without holding Fn. You can keep your usual Fn Lock setting and Logi Options+ assignments. Check **Settings → Last shortcut** to see what FreeDisplay received.
 
-<img src="https://raw.githubusercontent.com/teezyyoxo/FreeDisplay/windows-v0.2.0-preview.4/docs/images/windows-settings.png" width="320" alt="Settings showing the last wheel adjustment, tray icons and an example build ID">
+<img src="https://raw.githubusercontent.com/teezyyoxo/FreeDisplay/windows-v0.2.0-preview.5/docs/images/windows-settings.png" width="320" alt="Settings showing the last wheel adjustment, tray icons and Release notes">
 
 | Last shortcut | What reached FreeDisplay |
 | --- | --- |
@@ -77,7 +79,7 @@ Leave FreeDisplay running when you turn off a monitor or switch it to another co
 
 Some input switches leave the Windows desktop unchanged. While the screen is awake, FreeDisplay checks connected monitors roughly every 15 seconds and also reads brightness on the next shortcut after idle. When a monitor returns, FreeDisplay uses the level it reports and drops missed adjustments. If no monitor responds, it releases the shortcuts and registers them again on reconnection.
 
-<img src="https://raw.githubusercontent.com/teezyyoxo/FreeDisplay/windows-v0.2.0-preview.4/docs/images/windows-reconnect.png" width="320" alt="Automatic reconnection in progress for the G32QC A">
+<img src="https://raw.githubusercontent.com/teezyyoxo/FreeDisplay/windows-v0.2.0-preview.5/docs/images/windows-reconnect.png" width="320" alt="Automatic reconnection in progress for the G32QC A">
 
 ## Troubleshooting
 

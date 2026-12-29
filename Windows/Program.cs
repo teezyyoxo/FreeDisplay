@@ -9,8 +9,8 @@ using Forms = System.Windows.Forms;
 [assembly: AssemblyProduct("FreeDisplay for Windows")]
 [assembly: AssemblyDescription("Hardware brightness controls for external monitors")]
 [assembly: AssemblyVersion("0.2.0.0")]
-[assembly: AssemblyFileVersion("0.2.0.4")]
-[assembly: AssemblyInformationalVersion("0.2.0-preview.4"
+[assembly: AssemblyFileVersion("0.2.0.5")]
+[assembly: AssemblyInformationalVersion("0.2.0-preview.5"
 #if LOCAL_PREVIEW
     + "-dev"
 #endif
@@ -103,7 +103,9 @@ namespace FreeDisplay
                     panel.Start();
                     updates.Start(rolledBack);
                     if (!background) panel.Open();
-                    if (updateId != null) UpdateInstall.Confirm(updateId);
+                    if (UpdateInstall.Confirm(updateId))
+                        app.Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.ApplicationIdle,
+                            new Action(() => updates.ShowUpdateNotification(tray)));
                 };
                 app.Run();
             }

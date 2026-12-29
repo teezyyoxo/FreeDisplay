@@ -228,8 +228,10 @@
                                 <Button x:Name="CheckUpdates" Grid.Column="1" Foreground="#91DCFF" FontSize="13"
                                         VerticalAlignment="Center" Content="Check now"/>
                             </Grid>
-                            <TextBlock x:Name="Build" TextAlignment="Center" FontSize="12" Margin="0,10,0,6"
+                            <TextBlock x:Name="Build" TextAlignment="Center" FontSize="12" Margin="0,10,0,0"
                                        Foreground="{StaticResource Muted}" ToolTip="Include this version and build ID when reporting an issue"/>
+                            <Button x:Name="ReleaseNotes" HorizontalAlignment="Center" FontSize="12" Foreground="#91DCFF"
+                                    Padding="9,5" Content="Release notes" ToolTip="Open release notes on GitHub"/>
                         </StackPanel>
                     </Border>
                 </StackPanel>

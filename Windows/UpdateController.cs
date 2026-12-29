@@ -1,10 +1,13 @@
 using System;
+using System.ComponentModel;
+using System.Diagnostics;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Threading;
+using Forms = System.Windows.Forms;
 
 namespace FreeDisplay
 {
@@ -19,6 +22,7 @@ namespace FreeDisplay
         readonly Func<CancellationToken, WindowsRelease> check;
         readonly Func<WindowsRelease, CancellationToken, byte[]> download;
         readonly Func<DateTime> utcNow;
+        readonly Action<string> openUrl;
         DateTime? lastCheck;
         CancellationTokenSource request;
         WindowsRelease available;
@@ -27,7 +31,8 @@ namespace FreeDisplay
 
         internal UpdateController(Panel panel, Settings settings, Func<bool> idle, Action<byte[], string> install,
             Func<CancellationToken, WindowsRelease> check = null,
-            Func<WindowsRelease, CancellationToken, byte[]> download = null, Func<DateTime> utcNow = null)
+            Func<WindowsRelease, CancellationToken, byte[]> download = null, Func<DateTime> utcNow = null,
+            Action<string> openUrl = null)
         {
             this.settings = settings;
             this.idle = idle;
@@ -35,6 +40,7 @@ namespace FreeDisplay
             this.check = check ?? WindowsRelease.Check;
             this.download = download ?? ((release, token) => release.Download(token));
             this.utcNow = utcNow ?? (() => DateTime.UtcNow);
+            this.openUrl = openUrl ?? OpenBrowser;
             lastCheck = settings.ReadLastCheck();
             status = (TextBlock)panel.Window.FindName("UpdateStatus");
             button = (Button)panel.Window.FindName("CheckUpdates");
@@ -59,7 +65,32 @@ namespace FreeDisplay
                 };
             }
             button.Click += async delegate { await Run(true); };
+            var notes = (Button)panel.Window.FindName("ReleaseNotes");
+            notes.Click += delegate { OpenReleaseNotes(); };
             timer.Tick += async delegate { await Run(false); };
+        }
+
+        internal void ShowUpdateNotification(Forms.NotifyIcon tray)
+        {
+            if (closed) return;
+            tray.BalloonTipTitle = "FreeDisplay updated to " + BuildInfo.Version;
+            tray.BalloonTipText = "Build " + BuildInfo.Id + Environment.NewLine + "Click to view release notes.";
+            tray.BalloonTipIcon = Forms.ToolTipIcon.Info;
+            tray.BalloonTipClicked += delegate { OpenReleaseNotes(); };
+            try { tray.ShowBalloonTip(10000); }
+            catch (Win32Exception) { } // A shell failure must not interrupt the new app.
+        }
+
+        static void OpenBrowser(string url)
+        {
+            using (Process.Start(new ProcessStartInfo(url) { UseShellExecute = true })) { }
+        }
+
+        void OpenReleaseNotes()
+        {
+            try { openUrl(WindowsRelease.NotesUrl(BuildInfo.Version)); }
+            catch (Win32Exception) { status.Text = "Couldn’t open the browser."; }
+            catch (InvalidOperationException) { status.Text = "Couldn’t open the browser."; }
         }
 
         internal void Start(bool rolledBack)

@@ -7,7 +7,7 @@
 | Platform | Latest version | Requirements |
 | --- | --- | --- |
 | macOS | [**Download FreeDisplay 1.1.2 · ZIP**](https://github.com/teezyyoxo/FreeDisplay/releases/download/v1.1.2/FreeDisplay-1.1.2.zip) | macOS 14 or later |
-| Windows | [**Download 0.2.0 preview 4 · ZIP**](https://github.com/teezyyoxo/FreeDisplay/releases/download/windows-v0.2.0-preview.4/FreeDisplay-Windows-0.2.0-preview.4-x64.zip) · [SHA-256](https://github.com/teezyyoxo/FreeDisplay/releases/download/windows-v0.2.0-preview.4/FreeDisplay-Windows-0.2.0-preview.4-x64.zip.sha256) | Windows 10 or 11 x64, .NET Framework 4.8, DDC/CI monitor |
+| Windows | [**Download 0.2.0 preview 5 · ZIP**](https://github.com/teezyyoxo/FreeDisplay/releases/download/windows-v0.2.0-preview.5/FreeDisplay-Windows-0.2.0-preview.5-x64.zip) · [SHA-256](https://github.com/teezyyoxo/FreeDisplay/releases/download/windows-v0.2.0-preview.5/FreeDisplay-Windows-0.2.0-preview.5-x64.zip.sha256) | Windows 10 or 11 x64, .NET Framework 4.8, DDC/CI monitor |
 
 [All releases](https://github.com/teezyyoxo/FreeDisplay/releases) · [Installation](#installation) · [Screenshots](#screenshots) · [Report an issue](https://github.com/teezyyoxo/FreeDisplay/issues)
 
@@ -35,11 +35,11 @@ Point at a monitor and use the brightness keys to change its actual backlight. E
 
 ### Windows preview
 
-[**New in 0.2.0 preview 4**](https://github.com/teezyyoxo/FreeDisplay/releases/tag/windows-v0.2.0-preview.4) · FreeDisplay can now update itself from GitHub. In **Settings**, choose **Daily**, **Weekly** or **Monthly**, or turn off automatic updates and use **Check now**. Updates keep your settings and reuse the same executable path so Windows remembers your tray placement and sign-in choice.
+[**New in 0.2.0 preview 5**](https://github.com/teezyyoxo/FreeDisplay/releases/tag/windows-v0.2.0-preview.5) · After FreeDisplay updates and restarts, a Windows notification shows the new version and build ID. Click it to see what changed in that release. If you missed it, open **Settings → Release notes**.
 
-<img src="docs/images/windows-updates.png" width="360" alt="Automatic updates with Daily selected, Weekly and Monthly options, the next check date and Check now">
+<img src="docs/images/windows-updates.png" width="360" alt="Windows update schedule, Check now, version, build ID and Release notes link">
 
-**Upgrading from preview 3 or earlier?** Quit FreeDisplay and extract the new ZIP into the same folder once. Preview 4 can handle future updates.
+**Already on preview 4?** Leave FreeDisplay running or choose **Settings → Check now** and close the panel. Updates keep your preferences, tray icon and sign-in setting. On preview 3 or earlier, quit FreeDisplay and extract the new ZIP into the same folder once.
 
 #### Tray controls
 
@@ -56,8 +56,8 @@ Point at a monitor and use the brightness keys to change its actual backlight. E
       <sub><b>Automatic reconnect</b> · The slider returns when the monitor responds.</sub>
     </td>
     <td align="center" valign="top" width="50%">
-      <img src="docs/images/windows-settings.png" width="350" alt="Settings with tray icons, automatic update frequency and the lowercase build ID"><br>
-      <sub><b>Settings</b> · Choose your icon, schedule updates and find your build ID.</sub><br><br>
+      <img src="docs/images/windows-settings.png" width="350" alt="Settings with tray icons, update frequency and Release notes below the build ID"><br>
+      <sub><b>Settings</b> · Choose your icon, schedule updates and open release notes.</sub><br><br>
       <img src="docs/images/windows-hud.png" width="284" alt="G32QC A on-screen brightness indicator at 48 percent"><br>
       <sub><b>On-screen indicator</b> · See the level without opening the panel.</sub>
     </td>
@@ -120,7 +120,7 @@ The two menu screenshots show the v1.0.1 interface. The brightness features belo
 - **Automatic reconnect** · Leave FreeDisplay running when you turn off the monitor or use it with another computer. When it responds again, FreeDisplay reads its current brightness and restores your shortcuts. [How reconnection works](Windows/README.md#automatic-reconnection)
 - **Tray scrolling** · Scroll up to brighten or down to dim. Turn it off in **Settings → Scroll over tray icon**.
 - **Tray appearance** · Choose the white monitor outline, sun, half-lit circle or color monitor. The right-click menu uses the same icon.
-- **Automatic updates** · FreeDisplay verifies the Windows download before restarting. If the new copy fails to start, it attempts to restore the previous version. [Update settings and verification](Windows/README.md#automatic-updates)
+- **Automatic updates** · Choose daily, weekly or monthly checks, or turn off automatic updates and use **Check now**. FreeDisplay verifies the Windows download before restarting. If the new copy fails to start, it attempts to restore the previous version. [Update settings and verification](Windows/README.md#automatic-updates)
 - **Keyboard shortcuts** · Press **F1** or **Ctrl+Alt+↓** to dim and **F2** or **Ctrl+Alt+↑** to brighten. Disable **Function keys** to keep Help and Rename. Plain arrows stay available for navigation.
 - **Display and step size** · Right-click the tray icon to choose **Control display** and **Step per press**. Keys and scrolling share the same target and step (6.25% by default). Hold **Shift** for 1% steps. With **Under pointer**, scrolling adjusts the monitor showing the tray.
 - **Individual controls** · Set each monitor’s hardware brightness with its slider. Settings also lets you toggle the on-screen indicator and start at sign-in.
@@ -164,9 +164,9 @@ The two menu screenshots show the v1.0.1 interface. The brightness features belo
 
 ### Windows
 
-Extract the [portable ZIP](https://github.com/teezyyoxo/FreeDisplay/releases/download/windows-v0.2.0-preview.4/FreeDisplay-Windows-0.2.0-preview.4-x64.zip) to a permanent folder and open **FreeDisplay.exe**. The preview is unsigned. Quit the previous version before replacing it. See the [Windows guide](Windows/README.md) for keyboard setup and troubleshooting.
+Extract the [portable ZIP](https://github.com/teezyyoxo/FreeDisplay/releases/download/windows-v0.2.0-preview.5/FreeDisplay-Windows-0.2.0-preview.5-x64.zip) to a permanent folder and open **FreeDisplay.exe**. The preview is unsigned. Quit the previous version before replacing it. See the [Windows guide](Windows/README.md) for keyboard setup and troubleshooting.
 
-Build this branch for the latest changes, or check out the [Windows preview source](https://github.com/teezyyoxo/FreeDisplay/tree/windows-v0.2.0-preview.4). Each build gets a new eight-character ID made of lowercase letters and digits. The [changelog](CHANGELOG.md) records the published build. Run the following in PowerShell from the checkout root to test simulated monitors, installation and rollback, then run a read-only monitor probe.
+Build this branch for the latest changes, or check out the [Windows preview source](https://github.com/teezyyoxo/FreeDisplay/tree/windows-v0.2.0-preview.5). Each build gets a new eight-character ID made of lowercase letters and digits. The [changelog](CHANGELOG.md) records the published build. Run the following in PowerShell from the checkout root to test simulated monitors, installation and rollback, then run a read-only monitor probe.
 
 ```powershell
 .\build.ps1 -Test -Probe

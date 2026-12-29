@@ -84,11 +84,17 @@ namespace FreeDisplay
             using (Launch("--update-failed")) { }
         }
 
-        internal static void Confirm(string updateId)
+        // Only the newly started copy with a waiting installer should announce an update.
+        internal static bool Confirm(string updateId)
         {
             Guid parsed;
-            if (!Guid.TryParseExact(updateId, "N", out parsed)) return;
-            using (var ready = EventWaitHandle.OpenExisting(ReadyPrefix + updateId)) ready.Set();
+            EventWaitHandle ready;
+            if (!Guid.TryParseExact(updateId, "N", out parsed) ||
+                !EventWaitHandle.TryOpenExisting(ReadyPrefix + updateId, out ready)) return false;
+            using (ready)
+            {
+                if (ready.WaitOne(0) || !ready.Set()) return false;
+            }
 
             // Give the previous process time to exit and release its executable.
             string backup = Assembly.GetExecutingAssembly().Location + ".previous-" + updateId;
@@ -102,6 +108,7 @@ namespace FreeDisplay
                     catch (UnauthorizedAccessException) { }
                 }
             });
+            return true;
         }
     }
 }
